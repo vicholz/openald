@@ -92,31 +92,50 @@ Case frame: X across (0 = centre, +X = right = wheel side), Y along (0 = inside 
 |---|---|
 | Outside | **35.90 W × 98.71 L × 33.86 T**, edges r 2 (t122u; was 31.90 wide, and 32.9 × 89.75 × 34.83 with the side USB-C) |
 | Walls / floor / front | 2.0 / 1.4 / 1.6 |
-| Parts | **back shell** (Z 0 – 23.61 + lip), **deck** (Z 22.61 – 23.61, separate plate), **front shell** (Z 23.61 – 33.86) |
+| Parts | t141u sandwich: **front shell** (Z 23.61 – 33.86) with every component set into it, **battery frame** (`deck.stl`, Z 22.61 – 23.61, full outside outline, holder glued under it), **back shell** (Z 0 – 22.61) |
+| Closing | **4 × M2 × 8 pan-head self-tapping screws** (head ≤ Ø3.8 × 1.3), one per corner, from the back face through counterbored back-shell columns and the frame into front-shell bosses (no snaps) |
 | Dock USB-C (the Feather's own) | **centred across the width, 6.62 behind the front face, mouth 1.00 inside the bottom end face** — identical to the single-board radio (fit report: "dock interface: MATCH") |
 | Visible LEDs | CHG (charging) at X 6.0, red at X −6.0 (both Y 2.0), NeoPixel at X 5.4 Y 18.0; RESET pin-hole at X 5.0 Y 12.0 |
 
-**Back shell (Z 0 – 23.6):** the **18650 holder** lies on the floor, centred (X ±10.45, Y 2.5 – 80.2, in a 0.5 mm
-floor pocket), **+ toward the USB end**. Its PC pins are trimmed and wired; the joints sit in Ø3.5 floor relief holes.
-Ledges on all four walls carry the deck.
+**t141u (2026-11-28) sandwich.** Victor: "Update the feather case so all components are set into the front part of the
+case then the frame with the battery holder glued to the other side of it can be mounted on top. Have the back of the
+case have screw holes that sandwich it all together and screw from the back, through the frame, and into the front of
+the case. One screw in each corner." Outside size, dock interface, USB-C, LED tunnels and the Z stack are unchanged.
 
-**Deck (Z 22.61 – 23.61):** rests on the ledges 0.4 mm over the holder; front-shell posts clamp it. It carries:
-* the **Feather** at the bottom end (Y 0.2 – 51.0), components up, on four 0.4 mm standoffs with Ø2.2 pegs through its
-  holes (1.0 mm proud of its top face); its USB-C reaches the bottom end wall (mouth 1.0 inside the face, centre Z 27.24). A back-shell tab fills the
-  wall under the receptacle.
-* the **thumbwheel cradle** on the right wall between the Feather and the FM module (dial centre Y 58.7), dial
-  **0.95 mm proud** of the right face.
-* the **FM module** (t122u: flipped, flat side to the front) at the top end, centred (X ±13.625, Y 67.96 – 95.21,
-  board Z 29.16 – 30.76), on four Ø6 deck posts with Ø3.4 pegs. The jack hangs below the board toward the top end wall
-  (**Ø6.95 plug hole**, axis Z 25.99) through a deck notch. Four front-shell standoffs (Ø5.5 × 1.5 with Ø3.4 pegs)
-  hold the flat side. The header and jack pins on the flat side must be cut to ≤ 1.2 mm.
-* wire slots: left Y 12 – 22 and 39 – 47, right Y 7 – 17; the wires run in the side channels under the deck.
+**Front shell (Z 23.61 – 33.86):** everything sets into it, face down:
+* the **Feather** (bottom end, Y 0.2 – 51.0, components toward the front face) on four Ø4 hold-down posts whose
+  **Ø2.2 pegs** go down through its 2.5 mm holes and 1.0 mm past its back face (t141u: the pegs moved from the frame to
+  these posts, so the Feather locates in the front shell). Its USB-C drops into the bottom-wall notch (mouth 1.0 inside
+  the face, centre Z 27.24); a frame tab closes the notch below it.
+* the **FM module** (flipped, flat side to the front; X ±13.625, Y 67.96 – 95.21, board Z 29.16 – 30.76) on four
+  Ø5.5 × 1.5 standoffs with Ø3.4 pegs; the jack (Ø6.95 hole, axis Z 25.99) drops into the top-wall notch.
+* the **SS-12F16 switch**, heat-staked on two studs in the left-wall pocket at Y 56 (G4 knob 2.8 mm proud, engraved
+  ON / OFF), and the **thumbwheel**, dial in its right-wall slot (Y 58.7, 0.95 mm proud).
+* light tunnels for the CHG, red and NeoPixel LEDs, the RESET pin tube, and the wall rebate for the frame's lip.
+* **four corner bosses** (r 1.7, merged into both walls, 1.7 mm pilots): bottom corners at **X ±14.2, Y 1.9**
+  (full height to the ceiling, 1.07 mm from the Feather board edge), top corners at **X ±14.4, Y 92.8** (from the frame up
+  to Z 28.90, 0.26 mm under the FM board, reaching 0.92 mm under its corner edge).
 
-**Front shell (Z 23.61 – 33.86):** light tunnels from the Feather's CHG, red and NeoPixel LEDs to holes in the front
-face, a pin tube over RESET, Feather hold-down posts (with sockets for the peg tips), FM standoffs, the **SS-12F16
-switch** heat-staked on two studs in a pocket inside the **left** wall at Y 56 (G4 knob 2.8 mm proud, ON toward the
-top end; engraved labels; deck ribs behind the plate ends), and
-the snap lip (bumps at Y 16 and 84 on both sides).
+**Battery frame (`deck.stl`, Z 22.61 – 23.61):** a 1.0 mm plate with the full outside outline (its edge shows as a
+stripe between the shells). The **18650 holder is glued base-up to its underside** (+ end toward the USB end) and
+hangs into the back shell, 0.4 mm above a floor pocket. On top: 0.4 mm Feather standoffs with holes for the peg tips,
+Ø5 FM posts with Ø3.4 pegs (t141u: were Ø6, to clear the top bosses), the wheel cradle, the switch backing ribs, a
+0.9 × 1.4 mm alignment lip into the front-shell rebate, and the tabs that close the USB-C, wheel and jack notches.
+Through it: 2.4 mm screw clearance holes at the four corners, 3.0 × 3.6 mm slots for the holder's two PC pins (trim
+them flush with the frame top: the Feather's back face is only 0.4 mm above), 1.4 mm through-grooves for the battery
+wires, the jack notch and the wire slots (left Y 12 – 22 and 39 – 47, right Y 7 – 17). Wiring: + pin (USB end) →
+groove → left wire slot → BAT pad; − pin (jack end) → groove to the right edge → down the back-shell side channel
+beside the holder → up through the right wire slot → GND.
+
+**Back shell (Z 0 – 22.61):** a plain tub with a 1.4 mm floor and the holder clearance pocket (0.4 mm around and
+below the hanging holder). Four corner columns (r 3.2, merged into the walls, ≥ 0.55 mm from the holder) have
+**Ø4.4 counterbores from the back face** up to a 2.2 mm web with a 2.4 mm clearance hole; the frame rests on the
+rim and the column tops.
+
+**Screws:** 4 × **M2 × 8 pan head, self-tapping for plastics** (the MI03 case uses the same M2 self-tapping / 1.7 mm
+pilot approach). Head seat Z 20.41 (≈ 20.4 mm down the counterbore: use a long, slim driver), through the 2.2 mm web
+and the 1.0 mm frame, **4.8 mm of thread** in the 1.7 mm boss pilot; tip at Z 28.41 (0.49 below the top bosses' ends).
+Do not use longer than M2 × 8 in the top corners.
 
 **Docked:** the radio stands on its bottom end in a 25 mm deep pocket in the flat dock top (35.9 × 33.86 + 0.35 per
 side), front face toward you. A 20 mm window in the pocket's front wall shows the CHG LED (≈ 4 mm above the pocket
@@ -124,22 +143,24 @@ floor) and the NeoPixel (≈ 20 mm); the switch (≈ 58 mm) and the wheel (from 
 6.0 mm past the receptacle mouth (same as the single-board radio).
 
 ## Print and assemble
-1. Print `case/case_bottom.stl` (back face down), `case/case_top.stl` (front face down) and `case/deck.stl` (as
-   exported: flat underside down, posts and pegs up). PLA or PETG, 0.2 mm layers, ≥ 3 perimeters (thin studs and
-   pegs); the USB-C opening bridges ≤ 9 mm.
-2. Back shell: trim the holder's PC pins, solder the battery leads (+ red, − black) and glue/tape the holder into its
-   floor pocket (+ end toward the USB end). Run the leads up the side channels.
-3. Wire the Feather per `docs/pin_map.md` (wheel, switch, divider, FM header, battery to the BAT / GND pads, or a
-   battery lead into the JST socket; since t122u there is 4.5 mm beside the Feather for the plug). Leave the STEMMA QT
-   socket empty.
-4. FM module: cut the header pins and jack tails to ≤ 1.2 mm on the flat side, solder the 4 wires there, and set the
-   module **flat side up** on the deck posts (jack toward the top end, down through the deck notch).
-5. Deck: glue the wheel into the cradle, set the Feather on its pegs (USB-C to the bottom end), lay the deck onto its
-   ledges.
-6. Switch: solder its wires, then from inside the front shell slide the plate sideways into the wall pocket onto the
-   two studs (knob out through the slot). Melt each stud tip into a head with a soldering iron (≤ 1.0 mm tall).
-7. Lower the front shell straight onto the back shell until the four snaps click. The posts clamp the deck, the
-   Feather and the FM module; the deck ribs sit behind the switch plate.
+1. Print `case/case_top.stl` (front face down), `case/deck.stl` (battery frame, as exported: flat glue face down, lip,
+   tabs and posts up) and `case/case_bottom.stl` (back face down). PLA or PETG, 0.2 mm layers, ≥ 3 perimeters (thin
+   studs and pegs); the USB-C opening bridges ≤ 9 mm. The top corner bosses end in a flat 1.7 mm overhang off the walls
+   (they face the bed side when printing face down: small, normally prints without support); the back-shell
+   counterbores end in a 2.2 mm web (a bridged hole; clean the 2.4 mm hole if it sags).
+2. Battery frame: trim the holder's PC pins flush with the frame top, solder the battery leads (+ red, − black) and lay
+   them into the frame grooves, then glue the holder base-up to the frame underside (+ end toward the USB end, pins in
+   the slots). Medium CA or 5-min epoxy; sand both faces lightly.
+3. Wire the Feather per `docs/pin_map.md` (wheel, switch, divider, FM header, battery leads to the BAT / GND pads, or a
+   battery lead into the JST socket; 4.5 mm beside the Feather for the plug). Leave the STEMMA QT socket empty.
+4. Front shell face down: slide the switch plate sideways into the left-wall pocket onto the two studs (knob out
+   through the slot) and melt each stud tip into a head (≤ 1.0 mm tall). Set the Feather onto the peg posts (USB-C into
+   the bottom notch), the FM module (header pins / jack tails cut to ≤ 1.2 mm on the flat side) flat side down onto
+   its peg standoffs (jack into the top notch), and the wheel with its dial in the right-wall slot.
+5. Lay the battery frame onto the front shell (lip into the rebate; the wheel's locating bosses into the frame holes,
+   the cradle around it). Insert the cell into the holder.
+6. Put the back shell on and drive the **4 × M2 × 8** screws from the back face. Snug, do not over-tighten (self-tapping
+   into plastic).
 
 ## Measure and edit (all in `scripts/layout.py`, then `case/build_case.sh`)
 * FM module: `FM_S`, `FM_HOLE_PITCH`, `FM_JACK_D/L/OUT`, `FM_JACK_HOLE_D` (= barrel + 0.6), header stubs `FM_HDR`,
@@ -150,6 +171,9 @@ floor) and the NeoPixel (≈ 20 mm); the switch (≈ 58 mm) and the wheel (from 
 * LED tunnels: `LED_TUN`, `RESET_TUBE`.
 
 ## Checks (`case/build_case.sh` → `case/case_fit_report.txt`)
+* t141u: the battery frame + glued holder moved along Z onto the front shell with all components set in, and the back
+  shell moved onto the frame, are clear; screws (heads + 1.6 mm root) clear of all three parts; holder 0.40 mm above
+  the floor pocket; corner bosses 1.07 mm from the Feather board edge (top bosses 0.26 mm under the FM board).
 * All three printed parts watertight, one body each; **0 interferences** between them and the ghost parts (holder,
   Feather + parts, FM module + jack + header, wheel, switch in both positions); assembly path (front shell lowered
   straight down past the Feather's USB-C, the wheel and the FM module) clear. t122u: switch plate slid sideways onto
@@ -176,7 +200,10 @@ floor) and the NeoPixel (≈ 20 mm); the switch (≈ 58 mm) and the wheel (from 
   Feather's EN pull-up.
 * Battery wires on the BAT / GND pads instead of the JST plug: get the polarity right, there is no keyed connector.
 * The wheel has no RC debounce or ESD diode; the firmware debounces it.
-* Battery change: open the snaps, lift the deck (with the Feather, the wheel and the FM module, all wired) out
-  together. Not tool-free.
+* Battery change (t141u): undo the 4 screws, lift the back shell off; the cell comes out of the holder on the frame
+  (the holder opens toward the floor). The frame can stay in place. Needs a long, slim screwdriver (heads ~20 mm deep).
+* t141u (assumed, verify): the FM module has no parts within 0.92 mm of its two jack-end corners on the component side
+  (the top corner bosses reach under it there); the frame's peg-tip holes and the 2.4 / 1.7 mm screw holes print to
+  size; 4.8 mm of M2 self-tapping thread in a printed boss holds the sandwich (do not over-tighten).
 
 Licence: case and scripts are released into the public domain under CC0 1.0, like the rest of OpenALD (see `../LICENSE`). The Adafruit Feather RP2040 Eagle file in `ref/` (and the mechanical data parsed from it) is CC BY-SA (Adafruit).

@@ -12,7 +12,7 @@ PALETTE = {
     "feather": {        # radio_adafruit_feather_rp2040/case/openald_feather_case.scad
         "case_top":      ("#2FA84F", "green",       "front shell"),
         "case_bottom":   ("#A8E0A0", "light green", "back shell"),
-        "deck":          ("#0F5A2A", "dark green",  "deck (inner plate)"),
+        "deck":          ("#0F5A2A", "dark green",  "battery frame (deck; holder glued under it)"),
     },
     "mi03": {           # mi03_case/mi03_case.scad
         "mi03_front_shell":                ("#E8731A", "orange",       "front shell"),
