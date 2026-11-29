@@ -1,9 +1,9 @@
 == Printable STLs ==
-mi03_front_shell                 watertight=True bodies=1 volume=  8248.5 mm3  extents 27.50 x 86.25 x 14.23  min z 0.00
-mi03_back_shell                  watertight=True bodies=1 volume= 12684.0 mm3  extents 27.50 x 86.25 x 26.56  min z 0.00
-mi03_battery_frame_back_mount    watertight=True bodies=1 volume=  3312.3 mm3  extents 23.10 x 81.85 x 7.10  min z 0.00
+mi03_front_shell                 watertight=True bodies=1 volume= 11492.7 mm3  extents 32.00 x 86.25 x 11.63  min z 0.00
+mi03_back_shell                  watertight=True bodies=1 volume= 19685.9 mm3  extents 32.00 x 86.25 x 21.60  min z 0.00
+mi03_battery_frame               watertight=True bodies=1 volume=  5015.5 mm3  extents 32.00 x 86.25 x 7.10  min z 0.00
 mi03_button_plunger              watertight=True bodies=1 volume=    56.3 mm3  extents 5.60 x 5.60 x 4.23  min z 0.00
-mi03_switch_carrier              watertight=True bodies=1 volume=    48.5 mm3  extents 3.60 x 6.00 x 4.30  min z -0.00
+mi03_switch_carrier              watertight=True bodies=1 volume=    64.7 mm3  extents 3.60 x 6.00 x 6.55  min z -0.00
 mi03_switch_knob                 watertight=True bodies=1 volume=    56.3 mm3  extents 5.00 x 7.00 x 2.25  min z 0.00
 
 == Interference, shells + loose parts (mm3, assembly pose; 0 = clear) ==
@@ -55,29 +55,33 @@ frame(back)            x plungers             0.0
 frame(back)            x switch_carrier       0.0
 frame(back)            x switch_knob          0.0
 frame(back)            x board screws         0.0
-frame screws(back) x frame            0.0
-frame screws(back) x front_shell      0.0
-frame screws(back) x back_shell       14.192   (expected >0: self-tapping thread biting its 1.6 mm pilot)
-frame screws(back) x pcb              0.0
-frame screws(back) x lcd+buttons      0.0
-frame screws(back) x jack/usb/switch  0.0
-frame screws(back) x 18650+holder     0.0
-frame screws(back) x plungers         0.0
-frame screws(back) x switch_carrier   0.0
-frame screws(back) x switch_knob      0.0
-plate z -7.15..-5.55; frame screws z -13.55..-5.55
+corner screws x frame            0.0
+corner screws x front_shell      20.053   (expected >0: Ø2.0 thread biting its 1.7 mm pilot)
+corner screws x back_shell       0.0
+corner screws x pcb              0.0
+corner screws x lcd+buttons      0.0
+corner screws x jack/usb/switch  0.0
+corner screws x 18650+holder     0.0
+corner screws x plungers         0.0
+corner screws x switch_carrier   0.0
+corner screws x switch_knob      0.0
+corner screw Ø1.6 cores x front_shell 0.0  (0 = pilots coaxial and deep enough for the tips)
+frame plate z -7.15..-5.55; corner screws z -10.65..0.65 (back face z -28.75, front shell starts z -5.55)
 glue area (underside inside the holder's 20.9 x 77.7 mm footprint): 1586 mm2 of 1624 mm2
 
 == Drop-in sweeps ==
 board (PCB + LCD + buttons + jack/USB-C/switch) moved straight along Z from 14 mm out to 0.3 mm from home: clear at every 0.25 mm step (last 0.15 mm = LCD rib preload)
 switch carrier moved along Z into its open-ended slot from 12 mm out: clear
-back-shell tongues moved along Z into the front-shell notches from 14 mm out (both frame options): clear
+battery frame (incl. tongues + lip) and glued holder moved along Z onto the front unit from 14 mm out: clear at every 0.25 mm step
+back shell moved along Z over the holder onto the frame from 30 mm out: clear at every 0.25 mm step
 tongues                x front_shell          0.0
 tongues                x pcb                  0.0
 tongues                x jack/usb/switch      0.0
 tongues                x switch_carrier       0.0
 tongues                x switch_knob          0.0
 min gap tongues -> switch carrier 0.35 mm, -> jack/USB-C/switch ghost 0.25 mm, -> front shell 0.15 mm
+min gap 18650+holder -> back shell (columns 0.3 by design) 0.14 mm, -> frame screws 0.85 mm
+min gap pcb -> front-shell corner bosses region: pcb -> corner screws 1.70 mm
 
 == LCD frame ==
 front (no ribs)        x lcd+buttons          0.0

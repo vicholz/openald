@@ -17,7 +17,7 @@ PALETTE = {
     "mi03": {           # mi03_case/mi03_case.scad
         "mi03_front_shell":                ("#E8731A", "orange",       "front shell"),
         "mi03_back_shell":                 ("#F7C08A", "peach",        "back shell"),
-        "mi03_battery_frame_back_mount":   ("#8C3B0C", "brown",        "battery frame (screws into the back shell)"),
+        "mi03_battery_frame":             ("#8C3B0C", "brown",        "battery frame (sandwiched by the 4 corner screws)"),
         "mi03_button_plunger":             ("#D62828", "red",          "button plunger"),
         "mi03_switch_carrier":             ("#E5B80B", "mustard",      "switch carrier"),
         "mi03_switch_knob":                ("#7A0F2E", "maroon",       "switch knob"),

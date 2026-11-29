@@ -74,7 +74,17 @@ holder_hole_d = 3.2;  holder_hole_from_neg = 10.68;  holder_hole_pitch = 55.61;
 cell_d = 18.6;
 
 // ================= case tunables (OpenALD values where they exist) =================
-wall    = 2.0;     // side wall (OpenALD)
+wall    = 2.0;     // end walls (OpenALD; was also the side wall before t142u)
+// t142u (Victor chose option 2): the case is WIDER so four corner screws fit beside the 18650 holder. The cavity is
+// unchanged; only the side walls get thicker. Width = 2 x (holder half-width 10.45 + 0.3 clearance + 0.35 column skin
+// + 4.2 counterbore + 0.7 outer skin) = 32.0 mm (was 27.5). The screws run inside the thick side walls.
+wall_x  = 4.25;    // side wall (t142u; was 2.0)
+// t142u sandwich: board + switch carrier + plungers set into the FRONT shell (board still screwed to it); battery frame
+// (full outline, holder glued under it) on top; plain back shell; 4 x M2 x 10 pan-head self-tapping screws, one per
+// corner, from the back face through counterbored back-shell columns and the frame into front-shell bosses.
+scr_len = 10;  scr_pilot = 1.7;  scr_clr = 2.4;  scr_cb_d = 4.2;  scr_web = 2.2;  scr_boss_r = 1.7;
+scr_x = 13.2;                         // +-X of the screw axes (inside the side walls)
+col_x0 = 10.75;                       // back-shell column faces stop here (0.3 from the holder's sides)
 front_t = 1.6;     // front face (OpenALD floor_t)
 floor_t = 1.6;     // back floor (OpenALD)
 clr     = 0.5;     // PCB edge to inner wall (OpenALD)
@@ -182,7 +192,7 @@ Zb         = z_floor_in - floor_t;          // back outer face (negative)
 in_x1 = pcb_wmax/2 + clr;  in_x0 = -in_x1;
 in_y1 = Y(-end_clr_top);                    // top end
 in_y0 = Y(pcb_l + jack_body_out + jack_barrel_out + jack_tip_clr) + bot_shorten;  // bottom end (t132u: -4.45 -> -0.95)
-z_split = z_frame_bot - split_below_frame;  // front shell: z_split .. Zf, back shell: Zb .. z_split (+ lip)
+z_split = z_frame_top;                      // t142u: front shell z_split .. Zf | battery frame z_frame_bot .. z_frame_top | back shell Zb .. z_frame_bot
 out_r = plan_r_in + wall;
 holder_y1 = in_y1 - 0.7;                   // + end at the top end wall (clears the 3 mm inner corner radius)
 holder_y0 = holder_y1 - holder_l;
@@ -194,8 +204,12 @@ jack_hole_d = jack_barrel_d + 2*jack_hole_clr;
 sw_slot_z0   = sw_head_z - cap_stem[1]/2 - slot_clr;               // switch stem slot bottom
 sw_pocket_z0 = sw_head_z - cap_flange[1]/2 - slot_clr;             // flange pocket bottom
 sw_pocket_x1 = sw_x + 0.15 + cap_flange_t + slot_clr;              // flange pocket outer face
+W_out = in_x1-in_x0+2*wall_x;  L_out = in_y1-in_y0+2*wall;
+scr_xy = [for (sx=[-1,1]) for (y=[in_y0-wall+out_r, in_y1+wall-out_r]) [sx*scr_x, y]];   // level with the outer corner-arc centres
+scr_head_z = z_frame_bot - scr_web;  scr_tip_z = scr_head_z + scr_len;
 assert(frame_mount=="back", "t132u: frame_mount=\"front\" is retired (its bosses would block the board in the shorter case)");
-echo(str("MI03 case outer: ", in_x1-in_x0+2*wall, " W x ", in_y1-in_y0+2*wall, " L x ", Zf-Zb, " T mm (knob adds ", cap_knob[2]+0.2, " mm on the switch side); split at z ", z_split, " (front shell ", Zf-z_split, ", back shell ", z_split-Zb, ")"));
+echo(str("MI03 case outer: ", W_out, " W x ", L_out, " L x ", Zf-Zb, " T mm (knob adds ", cap_knob[2]+0.2, " mm on the switch side); front shell z ", z_split, "..", Zf, ", battery frame z ", z_frame_bot, "..", z_frame_top, ", back shell z ", Zb, "..", z_frame_bot));
+echo(str("t142u corner screws: M2 x ", scr_len, " pan head at ", scr_xy, "; head seat z ", scr_head_z, " (", scr_head_z-Zb, " deep counterbore), tip z ", scr_tip_z, ", thread in the front-shell boss ", scr_tip_z-z_split, " mm"));
 echo(str("Z stack: back face ", Zb, ", floor top ", z_floor_in, ", cell low ", z_cell_low, ", frame ", z_frame_bot, "..", z_frame_top, ", PCB 0..", pcb_t, ", LCD glass top ", z_glass, ", ceiling ", z_ceiling, ", front face ", Zf));
 echo(str("LCD: glass top ", z_glass, ", ceiling ", z_ceiling, ", press ", lcd_press, " tips at z ", z_glass-lcd_preload, " (preload ", lcd_preload, " mm), frame clearance ", lcd_frame_clr, "/side"));
 echo(str("Holder Y ", holder_y0, "..", holder_y1, " (cavity ", in_y0, "..", in_y1, ")"));
@@ -209,7 +223,7 @@ echo(str("t132u bottom board holes: x +-", 21/2-hole_bot_in, ", Y ", Y(hole_bot_
 // ================= helpers (from openald_case.scad) =================
 module rrect(x0,y0,x1,y1,r,h) { hull() for (x=[x0+r,x1-r]) for (y=[y0+r,y1-r]) translate([x,y,0]) cylinder(r=r,h=h); }
 module rounded_shell(z0,z1) {
-  hull() for (x=[in_x0-wall+out_r, in_x1+wall-out_r]) for (y=[in_y0-wall+out_r, in_y1+wall-out_r])
+  hull() for (x=[in_x0-wall_x+out_r, in_x1+wall_x-out_r]) for (y=[in_y0-wall+out_r, in_y1+wall-out_r])
     for (z=[z0+edge_r, z1-edge_r]) translate([x,y,z]) rotate_extrude($fn=40) translate([out_r-edge_r,0]) circle(r=edge_r,$fn=20);
 }
 module cavity(z0,z1) { translate([0,0,z0]) rrect(in_x0,in_y0,in_x1,in_y1,plan_r_in,z1-z0); }
@@ -267,12 +281,9 @@ module ghost_holder() {   // inverted: base glued under the frame, cell opening 
   }
 }
 module board_screws() { for (h=holes) if (h[3]=="screw_back") translate([h[0],Y(h[1]),0]) { translate([0,0,1.0]) cylinder(d=2.0,h=3.0); translate([0,0,-1.3]) cylinder(d=3.8,h=1.3); } }
-module frame_screws(m=frame_mount) {   // M2 countersunk: head 3.8 / 0.9 deep
-  if (m=="front") for (sx=[-1,1]) translate([sx*frame_screw_front[0], frame_screw_front[1], z_frame_bot]) {   // from under the plate up
-    cylinder(d1=3.8, d2=2.0, h=0.9); translate([0,0,0.89]) cylinder(d=2.0, h=frame_screw_len[0]-0.89); }
-  if (m=="back") for (sx=[-1,1]) translate([sx*frame_screw_back[0], frame_screw_back[1], z_frame_top]) {    // from above down
-    translate([0,0,-0.9]) cylinder(d1=2.0, d2=3.8, h=0.9); translate([0,0,-frame_screw_len[1]]) cylinder(d=2.0, h=frame_screw_len[1]-0.89); }
-}
+module frame_screws(m=frame_mount, core=false) {   // t142u: 4 x M2 x scr_len pan head (3.8 x 1.3) from the back face
+  for (p=scr_xy) translate([p[0],p[1],0]) { translate([0,0,scr_head_z-1.3]) cylinder(d=3.8, h=1.3, $fn=24);
+    translate([0,0,scr_head_z-0.01]) cylinder(d=core ? 1.6 : 2.0, h=scr_len+0.01, $fn=16); } }
 module screws() { board_screws(); frame_screws(); }
 
 // ================= openings (all in the FRONT shell) =================
@@ -280,9 +291,9 @@ module usb_cuts() {
   zc = usb_zc;  yc = Y(usb_d);
   // shell clearance through the wall: stadium (USB-C receptacle shape), ends radius = half the opening height
   // (2026-11-25; was a rectangle with 0.4 mm corners).  usb_open_clr = 0.25 per side, unchanged.
-  translate([in_x0+0.5, yc, zc]) rotate([0,-90,0]) chamfered_hole(usb_h+2*usb_open_clr, usb_w+2*usb_open_clr, (usb_h+2*usb_open_clr)/2, wall+1, 0);
+  translate([in_x0+0.5, yc, zc]) rotate([0,-90,0]) chamfered_hole(usb_h+2*usb_open_clr, usb_w+2*usb_open_clr, (usb_h+2*usb_open_clr)/2, wall_x+1, 0);
   // plug recess on the outside (OpenALD 13.0 x 7.6, r 3); stops usb_recess_gap outside the receptacle tip
-  translate([in_x0-wall-1, yc, zc]) rotate([0,90,0]) linear_extrude(1 + (usb_tip-usb_recess_gap)-(in_x0-wall)) rr2d(7.6, 13.0, 3.0);
+  translate([in_x0-wall_x-1, yc, zc]) rotate([0,90,0]) linear_extrude(1 + (usb_tip-usb_recess_gap)-(in_x0-wall_x)) rr2d(7.6, 13.0, 3.0);
   // (t132u: the old drop-in channel is replaced by the open-ended slot in open_slots())
 }
 module jack_cuts() {   // t132u: barrel hole (barrel d + 2 x jack_hole_clr) with a 0.3 mm outside edge break
@@ -302,9 +313,9 @@ module open_slots(o=0, tongue=false) {
   zb = tongue ? z_split - 0.5 : z_split - 1;
   xi = tongue ? in_x1 : in_x1 - 1;
   xs = tongue ? sw_pocket_x1 + o : xi;    // the tongue stays outside the flange pocket above the pocket floor
-  translate([xs, yc-sl/2+o, zb]) cube([in_x1+wall+1-xs, sl-2*o, sw_slot_z0-o-zb]);              // switch stem slot
+  translate([xs, yc-sl/2+o, zb]) cube([in_x1+wall_x+1-xs, sl-2*o, sw_slot_z0-o-zb]);              // switch stem slot
   translate([xi, yc-fl/2+o, zb]) cube([sw_pocket_x1-o-xi, fl-2*o, sw_pocket_z0-o-zb]);           // flange pocket channel
-  translate([in_x0-wall-1, Y(usb_d)-usb_ow/2+o, zb]) cube([wall+1+(tongue ? 0 : 1), usb_ow-2*o, usb_zc-o-zb]);  // USB-C
+  translate([in_x0-wall_x-1, Y(usb_d)-usb_ow/2+o, zb]) cube([wall_x+1+(tongue ? 0 : 1), usb_ow-2*o, usb_zc-o-zb]);  // USB-C
   translate([-jack_hole_d/2+o, in_y0-wall-1, zb])                                                  // jack barrel
     cube([jack_hole_d-2*o, wall+1+(tongue ? -(jack_body_relief+o) : 1), jack_axis_z-o-zb]);
 }
@@ -315,6 +326,8 @@ module tongues() {   // back-shell part
     usb_cuts(); jack_cuts();
   }
 }
+module cavity_plus() { translate([0,0,-50]) rrect(in_x0-wall_x+0.6, in_y0-wall+0.6, in_x1+wall_x-0.6, in_y1+wall-0.6, plan_r_in, 100); }
+module lip_gaps() { jack_end_no_lip(); for (p=scr_xy) translate([p[0],p[1],-50]) cylinder(r=2.6, h=100); }
 module jack_end_no_lip() { translate([-(in_x1-plan_r_in), in_y0-wall-1, z_split-1]) cube([2*(in_x1-plan_r_in), wall+1, lip_h+3]); }
 // closed stem slot + flange pocket in the side wall, and a channel below the pocket so the switch head drops in
 module switch_cuts() {
@@ -323,7 +336,7 @@ module switch_cuts() {
   fl = cap_flange[0] + sw_travel + 2*slot_clr;
   hw = sw_head[0] + sw_travel + 0.6;
   zp0 = sw_head_z - cap_flange[1]/2 - slot_clr;
-  translate([in_x1-1, yc-sl/2, sw_head_z-cap_stem[1]/2-slot_clr]) cube([wall+2, sl, cap_stem[1]+2*slot_clr]);
+  translate([in_x1-1, yc-sl/2, sw_head_z-cap_stem[1]/2-slot_clr]) cube([wall_x+2, sl, cap_stem[1]+2*slot_clr]);
   translate([in_x1-1, yc-fl/2, zp0]) cube([1+(sw_x+0.15+cap_flange_t+slot_clr)-in_x1, fl, cap_flange[1]+2*slot_clr]);
   // (t132u: the old head channel below the pocket is part of the open-ended pocket channel in open_slots())
 }
@@ -352,11 +365,11 @@ module front_shell() {
       for (i=[0:len(btn_d)-1]) if (!btn_press[i]) translate([0,Y(btn_d[i]),z_btn_top+tube_gap]) cylinder(d=tube_od, h=z_ceiling-z_btn_top-tube_gap+0.01);
       // post at the top end: holds the battery frame's top end (both options)
       translate([-3, in_y1-0.9, z_frame_top+0.05]) cube([6, 0.91, z_ceiling-z_frame_top-0.05+0.01]);
-      // (t132u: the option-"front" battery-frame bosses in the jack end are gone, see frame_mount)
+      // t142u corner screw bosses (merged into the thick side walls and the end walls)
+      for (p=scr_xy) translate([p[0],p[1],z_split]) cylinder(r=scr_boss_r, h=z_ceiling-z_split+0.01, $fn=32);
     }
-    // rebate for the back-shell lip + snap grooves
-    translate([0,0,z_split-0.01]) difference() { lip_outline(lip_t+fit, lip_h+0.3+0.01); translate([0,0,-1]) lip_outline(-0.01, lip_h+3); translate([0,0,-z_split+0.01]) jack_end_no_lip(); }
-    for (sx=[-1,1]) for (y=snap_ys) translate([sx>0 ? in_x1+lip_t+fit-0.01 : in_x0-lip_t-fit-snap_bump-0.1+0.01, Y(y)-(snap_len+0.6)/2, z_split+lip_h/2-0.5]) cube([snap_bump+0.1, snap_len+0.6, 1.0]);
+    // rebate for the battery frame's alignment lip (t142u: snaps removed, screws close the case)
+    translate([0,0,z_split-0.01]) difference() { lip_outline(lip_t+fit, lip_h+0.3+0.01); translate([0,0,-1]) lip_outline(-0.01, lip_h+3); translate([0,0,-z_split+0.01]) lip_gaps(); }
     // LCD window with 45-degree bezel
     translate([0, Y((lcd_d0+lcd_top_cover+lcd_glass_d1-lcd_border)/2), z_ceiling]) chamfered_hole(lcd_w-2*lcd_border, lcd_glass_d1-lcd_border-(lcd_d0+lcd_top_cover), 0.6, front_t, bezel);
     for (i=[0:len(btn_d)-1]) translate([0,Y(btn_d[i]),0]) {
@@ -365,7 +378,8 @@ module front_shell() {
     }
     // board screw pilots (M2 self-tapping)
     for (h=holes) if (h[3]=="screw_back") translate([h[0],Y(h[1]),z_pcb_top-0.01]) cylinder(d=pilot_d, h=z_ceiling-z_pcb_top-0.3);
-    // battery-frame screw pilots
+    // t142u corner screw pilots (M2 self-tapping, 1.7) with a lead-in
+    for (p=scr_xy) translate([p[0],p[1],z_split-1]) { cylinder(d=scr_pilot, h=scr_tip_z+1.0-(z_split-1), $fn=20); cylinder(d1=scr_pilot+0.8, d2=scr_pilot, h=1.4, $fn=20); }
     usb_cuts(); jack_cuts(); switch_cuts(); open_slots(); jack_relief();
   }
 }
@@ -408,47 +422,25 @@ module lcd_press_features() {
     }
   }
 }
-// ================= BACK SHELL (z = Zb .. z_split, lip to z_split + lip_h) =================
-// A plain snap-on cover: lip with 4 snap bumps, ledges + 2 columns for the battery frame (same part for both options).
+// ================= BACK SHELL (z = Zb .. z_frame_bot) =================
+// t142u: a plain tub. The battery frame rests on its rim; four corner columns (inside the thick side walls, faces
+// 0.3 mm from the holder) take the screws from the back face through Ø4.2 counterbores and a 2.2 mm web.
 module back_shell() {
-  zt = z_frame_bot - frame_ledge_gap;
   difference() {
     union() {
       difference() {
-        intersection() { rounded_shell(Zb, Zf); translate([-50,-50,Zb-1]) cube([100,200,z_split-Zb+1]); }
-        cavity(z_floor_in, z_split+1);
+        intersection() { rounded_shell(Zb, Zf); translate([-50,-50,Zb-1]) cube([100,200,z_frame_bot-Zb+1]); }
+        cavity(z_floor_in, z_frame_bot+1);
       }
-      translate([0,0,z_split-0.01]) difference() { lip_outline(lip_t, lip_h+0.01); translate([0,0,-1]) lip_outline(0, lip_h+3); translate([0,0,-z_split+0.01]) jack_end_no_lip(); }
-      tongues();   // t132u: close the open-ended switch / USB-C / jack slots of the front shell from below
-      // snap bumps (45-degree flanks) on the lip, both long sides
-      for (sx=[-1,1]) for (y=snap_ys) translate([sx*(in_x1+lip_t-0.01), Y(y), z_split+lip_h/2]) mirror([sx>0 ? 0 : 1,0,0])
-        hull() { translate([0,-snap_len/2,-0.65]) cube([0.01, snap_len, 1.3]); translate([snap_bump,-snap_len/2+0.3,-0.35]) cube([0.01, snap_len-0.6, 0.7]); }
-      // ledges the battery frame rests on: both long sides + the jack end (45-degree undersides, no supports)
-      intersection() {
-        cavity(z_floor_in, z_split+5);
-        union() {
-          for (sx=[-1,1]) hull() {
-            translate([sx>0 ? in_x1-frame_ledge_w : in_x0-0.01, in_y0, zt-0.01]) cube([frame_ledge_w+0.01, in_y1-in_y0, 0.01]);
-            translate([sx>0 ? in_x1-0.01 : in_x0-0.01, in_y0, zt-frame_ledge_w-0.5]) cube([0.02, in_y1-in_y0, frame_ledge_w+0.5]);
-          }
-          hull() {
-            translate([in_x0, in_y0-0.01, zt-0.01]) cube([in_x1-in_x0, holder_y0-0.4-in_y0+0.01, 0.01]);
-            translate([in_x0, in_y0-0.01, zt-(holder_y0-0.4-in_y0)-0.5]) cube([in_x1-in_x0, 0.02, holder_y0-0.4-in_y0+0.5]);
-          }
-        }
-      }
-      // option "back" screw columns (floor -> ledge height, merged into the end wall)
-      for (sx=[-1,1]) intersection() {
-        cavity(z_floor_in-1, zt+1);
-        hull() {
-          translate([sx*frame_screw_back[0], frame_screw_back[1], z_floor_in-0.01]) cylinder(r=frame_col_r, h=zt-z_floor_in+0.01);
-          translate([sx*frame_screw_back[0]-frame_col_r, in_y0-0.5, z_floor_in-0.01]) cube([2*frame_col_r, 0.5, zt-z_floor_in+0.01]);
-        }
-      }
+      for (p=scr_xy) let(sx=sign(p[0])) intersection() {
+        translate([sx>0 ? col_x0 : -50, -50, Zb-1]) cube([50-col_x0, 200, z_frame_bot-Zb+1]);
+        cavity_plus();
+        hull() { translate([p[0],p[1],Zb]) cylinder(r=scr_cb_d/2+0.7, h=z_frame_bot-Zb);
+                 translate([sx>0 ? col_x0 : -col_x0-0.01, p[1]-(scr_cb_d/2+0.7), Zb]) cube([0.01, scr_cb_d+1.4, z_frame_bot-Zb]); } }
     }
-    for (sx=[-1,1]) translate([sx*frame_screw_back[0], frame_screw_back[1], zt-7]) cylinder(d=frame_pilot_d, h=7.01);
-    // pry notch on the seam at the top end
-    translate([-3, in_y1+wall-0.8, z_split-0.8]) cube([6, 2, 0.81]);
+    for (p=scr_xy) translate([p[0],p[1],0]) {
+      translate([0,0,Zb-1]) cylinder(d=scr_cb_d, h=scr_head_z-Zb+1, $fn=32);
+      translate([0,0,scr_head_z-0.01]) cylinder(d=scr_clr, h=z_frame_bot-scr_head_z+1, $fn=20); }
   }
 }
 
@@ -457,28 +449,24 @@ module back_shell() {
 // m="front": 2 x M2x5 countersunk self-tapping from UNDER the plate up into the front-shell bosses (frame joins the
 //            front + board unit).  m="back": 2 x M2x8 countersunk from ABOVE into the back-shell columns.
 // In both cases the plate also sits on the back-shell ledges and the front-shell top post / bosses bear on it when closed.
-module battery_frame(m=frame_mount) {
-  x1 = in_x1 - frame_clr;  y0 = in_y0 + frame_clr;  y1 = in_y1 - frame_clr;
+module battery_frame(m=frame_mount) {   // t142u: full outside outline, sandwiched between the shells
   difference() {
     union() {
-      translate([0,0,z_frame_bot]) rrect(-x1, y0, x1, y1, plan_r_in-frame_clr, frame_t);
-      // PCB edge support ribs between the buttons (replace the old back-shell ledges), tapered for stiffness
+      intersection() { rounded_shell(Zb, Zf); translate([-50,-50,z_frame_bot]) cube([100,200,frame_t]); }
+      // alignment lip into the front-shell rebate
+      translate([0,0,z_split-0.01]) difference() { lip_outline(lip_t, lip_h+0.01); translate([0,0,-1]) lip_outline(0, lip_h+3); translate([0,0,-z_split+0.01]) lip_gaps(); }
+      tongues();   // close the open-ended switch / USB-C / jack slots of the front shell from below
+      // PCB edge support ribs between the buttons, tapered for stiffness
       for (r=ledge_d) for (sx=[-1,1]) mirror([sx>0 ? 0 : 1,0,0]) hull() {
         translate([frame_rib[0]-0.8, Y(r[1]), z_frame_top-0.01]) cube([frame_rib[1]-frame_rib[0]+0.8, r[1]-r[0], 0.01]);
         translate([frame_rib[0], Y(r[1]), -0.06]) cube([frame_rib[1]-frame_rib[0], r[1]-r[0], 0.01]);
       }
     }
-    if (m=="front") for (sx=[-1,1]) translate([sx*frame_screw_front[0], frame_screw_front[1], z_frame_bot]) {
-      translate([0,0,-1]) cylinder(d=screw_d, h=frame_t+2);
-      translate([0,0,-0.01]) cylinder(d1=frame_csk_d, d2=screw_d, h=(frame_csk_d-screw_d)/2+0.01);
-    }
-    if (m=="back") for (sx=[-1,1]) translate([sx*frame_screw_back[0], frame_screw_back[1], z_frame_top]) {
-      translate([0,0,-frame_t-1]) cylinder(d=screw_d, h=frame_t+2);
-      translate([0,0,-(frame_csk_d-screw_d)/2]) cylinder(d1=screw_d, d2=frame_csk_d, h=(frame_csk_d-screw_d)/2+0.01);
-    }
+    for (p=scr_xy) translate([p[0],p[1],z_frame_bot-1]) cylinder(d=scr_clr, h=frame_t+lip_h+2, $fn=20);
     for (y=[holder_y0+holder_pin_in, holder_y1-holder_pin_in]) translate([-pin_slot[0]/2, y-pin_slot[1]/2, z_frame_bot-1]) cube([pin_slot[0], pin_slot[1], frame_t+2]);
     translate([wire_side>0 ? 0 : -(jack_body_w/2+2), holder_y0+holder_pin_in-groove_w/2, z_frame_top-0.9]) cube([jack_body_w/2+2, groove_w, 1]);
     for (y=[holder_y0+holder_hole_from_neg, holder_y0+holder_hole_from_neg+holder_hole_pitch]) translate([0,y,z_frame_bot-1]) cylinder(d=holder_hole_d, h=frame_t+2);
+    usb_cuts(); jack_cuts();
   }
 }
 
@@ -496,7 +484,7 @@ module plunger() {   // assembly pose: bottom on the button cap
 //  knob    = pressed onto the stem end outside (tight socket, knob_fit per side) + a drop of CA glue.
 module switch_carrier(shift=0) {
   yc = Y(sw_d) + shift;  zc = sw_head_z;  x0 = sw_x + 0.15;
-  xs1 = in_x1 + wall + 0.2 + knob_socket_l;
+  xs1 = in_x1 + wall_x + 0.2 + knob_socket_l;
   difference() {
     union() {
       translate([x0, yc-cap_flange[0]/2, zc-cap_flange[1]/2]) cube([cap_flange_t, cap_flange[0], cap_flange[1]]);
@@ -506,7 +494,7 @@ module switch_carrier(shift=0) {
   }
 }
 module switch_knob(shift=0) {
-  yc = Y(sw_d) + shift;  zc = sw_head_z;  xk = in_x1 + wall + 0.2;
+  yc = Y(sw_d) + shift;  zc = sw_head_z;  xk = in_x1 + wall_x + 0.2;
   difference() {
     union() {
       translate([xk, yc, zc]) rotate([0,90,0]) linear_extrude(cap_knob[2]-0.6) rr2d(cap_knob[1], cap_knob[0], 1.2);
@@ -530,7 +518,7 @@ C_SCREWS  = "#4A4A4A";  // ghost: screws (not printed)
 module ghosts(shift=0) { color("green") ghost_pcb(); color("black") ghost_front_parts(); color("silver") ghost_back_parts(shift); color("dimgray") ghost_holder(); color(C_SCREWS) screws(); }
 plunger_ys = [for (i=[0:len(btn_d)-1]) if (btn_press[i]) Y(btn_d[i])];
 module carrier_print() rotate([0,-90,0]) translate([-(sw_x+0.15),-Y(sw_d),-sw_head_z]) switch_carrier();       // flange inner face on the bed
-module knob_print() rotate([0,90,0]) translate([-(in_x1+wall+0.2+cap_knob[2]),-Y(sw_d),-sw_head_z]) switch_knob(); // knob face on the bed
+module knob_print() rotate([0,90,0]) translate([-(in_x1+wall_x+0.2+cap_knob[2]),-Y(sw_d),-sw_head_z]) switch_knob(); // knob face on the bed
 
 if (part=="front")       translate([0,0,Zf]) rotate([180,0,0]) front_shell();     // front face on the bed
 else if (part=="back")   translate([0,0,-Zb]) back_shell();                       // floor on the bed
@@ -541,11 +529,11 @@ else if (part=="switch_carrier") carrier_print();
 else if (part=="switch_knob") knob_print();
 else if (part=="print") {
   color(C_BACK) translate([0,0,-Zb]) back_shell();
-  color(C_FRONT) translate([in_x1-in_x0+2*wall+6, 0, Zf]) rotate([180,0,0]) translate([0,-in_y1-in_y0,0]) front_shell();
-  for (k=[0,1]) color(C_PLUNGER) translate([-24, 20+k*9, -(z_btn_top+plunger_gap)]) plunger();
-  color(C_FRAME) translate([-2*(in_x1-in_x0)-14, 0, -z_frame_bot]) battery_frame();
-  color(C_CARRIER) translate([-24, 45, 0]) carrier_print();
-  color(C_KNOB) translate([-24, 56, 0]) knob_print();
+  color(C_FRONT) translate([W_out+6, 0, Zf]) rotate([180,0,0]) translate([0,-in_y1-in_y0,0]) front_shell();
+  for (k=[0,1]) color(C_PLUNGER) translate([-26, 20+k*9, -(z_btn_top+plunger_gap)]) plunger();
+  color(C_FRAME) translate([-W_out-30, 0, -z_frame_bot]) battery_frame();
+  color(C_CARRIER) translate([-26, 45, 0]) carrier_print();
+  color(C_KNOB) translate([-26, 56, 0]) knob_print();
 }
 else if (part=="front_raw") front_shell();
 else if (part=="back_raw")  back_shell();
@@ -560,15 +548,17 @@ else if (part=="tongues_raw") tongues();
 else if (part=="ghost_screws") screws();
 else if (part=="ghost_board_screws") board_screws();
 else if (part=="ghost_frame_screws") frame_screws();
+else if (part=="ghost_frame_screws_core") frame_screws(core=true);
 else if (part=="board_unit") { ghost_pcb(); ghost_front_parts(); ghost_back_parts(0); }
 else if (part=="usb_view") { color(C_FRONT) front_shell(); color("silver") ghost_back_parts(0); color("green") ghost_pcb(); }
 else if (part=="closed") {
   color(C_FRONT) front_shell(); color(C_BACK) back_shell(); color(C_FRAME) battery_frame();
   color(C_PLUNGER) for (y=plunger_ys) translate([0,y,0]) plunger(); color(C_CARRIER) switch_carrier(); color(C_KNOB) switch_knob();
 }
-else if (part=="exploded") {   // front unit (front + board [+ frame in option "front"]) above, back cover below
+else if (part=="exploded") {   // t142u: front shell + board / carrier / plungers | battery frame + holder | back shell + corner screws
   color(C_BACK) translate([0,0,-34]) back_shell();
-  translate([0,0,frame_mount=="front" ? -10 : -24]) { color(C_FRAME) battery_frame(); color("dimgray") ghost_holder(); color(C_SCREWS) frame_screws(); }
+  color(C_SCREWS) translate([0,0,-46]) frame_screws();
+  translate([0,0,-16]) { color(C_FRAME) battery_frame(); color("dimgray") ghost_holder(); }
   color("green") ghost_pcb(); color("black") ghost_front_parts(); color("silver") ghost_back_parts(0); color(C_SCREWS) board_screws();
   color(C_KNOB) translate([6,0,0]) switch_knob(); color(C_CARRIER) switch_carrier();
   color(C_PLUNGER) for (y=plunger_ys) translate([0,y,14]) plunger();

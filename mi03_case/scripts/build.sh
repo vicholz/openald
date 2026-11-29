@@ -11,9 +11,10 @@ $O -D 'part="plunger"'    -o stl/mi03_button_plunger.stl $S 2>/dev/null &
 $O -D 'part="switch_carrier"' -o stl/mi03_switch_carrier.stl $S 2>/dev/null &
 $O -D 'part="switch_knob"'    -o stl/mi03_switch_knob.stl    $S 2>/dev/null &
 for m in back; do   # t132u: frame_mount "front" retired
-  $O -D 'part="battery_frame"' -D "frame_mount=\"$m\"" -o stl/mi03_battery_frame_${m}_mount.stl $S 2>/dev/null &
+  $O -D 'part="battery_frame"' -D "frame_mount=\"$m\"" -o stl/mi03_battery_frame.stl $S 2>/dev/null &
   $O -D 'part="frame_raw"' -D "frame_mount=\"$m\"" -o /tmp/mi03fit/frame_raw_$m.stl $S 2>/dev/null &
   $O -D 'part="ghost_frame_screws"' -D "frame_mount=\"$m\"" -o /tmp/mi03fit/frame_screws_$m.stl $S 2>/dev/null &
+  $O -D 'part="ghost_frame_screws_core"' -o /tmp/mi03fit/frame_screws_core.stl $S 2>/dev/null &
 done
 for p in front_raw back_raw plungers_raw ghost_pcb ghost_front ghost_holder ghost_board_screws board_unit tongues_raw; do
   $O -D "part=\"$p\"" -o /tmp/mi03fit/$p.stl $S 2>/dev/null &
