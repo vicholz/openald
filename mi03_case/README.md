@@ -21,7 +21,7 @@ out on one plate, the battery frame and two plungers, each a separate named obje
 |---|---|---|---|
 | `stl/mi03_front_shell.stl` | front shell | orange | `#E8731A` |
 | `stl/mi03_back_shell.stl` | back shell | peach | `#F7C08A` |
-| `stl/mi03_battery_frame_back_mount.stl` | battery frame (screws into the back shell) | brown | `#8C3B0C` |
+| `stl/mi03_battery_frame.stl` | battery frame (sandwiched by the 4 corner screws; t142u, was `mi03_battery_frame_back_mount.stl`) | brown | `#8C3B0C` |
 | `stl/mi03_button_plunger.stl` | button plunger | red | `#D62828` |
 | `stl/mi03_switch_carrier.stl` | switch carrier | mustard | `#E5B80B` |
 | `stl/mi03_switch_knob.stl` | switch knob | maroon | `#7A0F2E` |
@@ -31,16 +31,56 @@ out on one plate, the battery frame and two plungers, each a separate named obje
   every guess is marked `ASSUMED`. `frame_mount` is `"back"` (the only option since t132u).
 * `stl/mi03_front_shell.stl`: front face with the LCD window, plungers/pin holes, **and (since 2026-11-22) the
   USB-C opening, the power-switch slot and the headphone-jack opening**, which since t132u are open-ended slots
-  closed from below by back-shell tongues. The board screws straight into it.
-* `stl/mi03_back_shell.stl`: snap-on back cover with the battery-frame ledges, the two frame screw columns and (t132u) the tongues that close the switch, USB-C and jack slots.
-* `stl/mi03_battery_frame_back_mount.stl`: the flat plate between the PCB and the 18650 (holder glued to its
-  underside), screwed into the back-shell columns. (The option-"front" plate was removed in t132u.)
+  closed from below (since t142u by tongues on the battery frame). The board screws straight into it, and (t142u) it has the four
+  corner-screw bosses.
+* `stl/mi03_back_shell.stl` (t142u): plain tub with four counterbored corner columns. No lip, snaps, ledges or tongues.
+* `stl/mi03_battery_frame.stl` (t142u): full-outline plate clamped between the shells (holder glued to its underside), with
+  the alignment lip, the slot-closing tongues and the four screw clearance holes.
 * `stl/mi03_button_plunger.stl`: print 2.
 * `stl/mi03_switch_carrier.stl` + `stl/mi03_switch_knob.stl`: the switch cap, now two pieces (print 1 of each).
 * `scripts/build.sh` rebuilds the STLs, runs the fit check and renders the previews. `scripts/check_fit.py` runs the
   watertight and single-body checks, the interference checks, the drop-in sweeps and the
   glue-area measurement. `scripts/sections.py` draws the cross-sections.
 * `fit_report.txt` is the latest check output. `previews/*.png` are the pictures.
+
+## What changed in t142u (2026-11-28): wider sandwich case, four corner screws
+Victor: "can you also simplify the mi03 case as well. Make everything mount into the front part of the case and have a
+similar sandwich design? The board should still be screwed into the front part of the case to ensure the LCD zebra strip
+has a good connection." Four corner screws didn't fit the 27.5 mm width, so Victor chose: "Widen the MI03 to about 31-33
+mm so it gets four corner screws."
+
+* **Width 27.5 → 32.0 mm** (`wall_x = 4.25`: only the side walls get thicker; the cavity, the board position, the Z
+  stack, the 86.25 mm length and the t132u 3.5 mm shorter jack end are unchanged). **Outside: 32.0 W × 86.25 L × 34.83 T
+  mm** (knob +2.45 on the switch side). **Why 32.0:** this is the smallest width where a counterbored back-shell column
+  fits beside the 18650 holder with printable walls. Per side: holder half-width 10.45 + 0.3 clearance + 0.35 column skin
+  + Ø4.2 counterbore + 0.7 outer skin = 16.0. 31.5 mm would leave only 0.45 mm for both skins together.
+* **Sandwich, like the Feather (t141u):**
+  * **Front shell** (z −5.55 .. +6.08) takes everything: the board, still screwed into its three front-shell bosses with
+    3 × M2 × 4 (top hole, bottom holes X ±7.6929 Y 6.7071) so the LCD press ribs keep the zebra strip compressed; the
+    switch carrier and knob; the plungers.
+  * **Battery frame** (z −7.15 .. −5.55, 1.6 mm) now has the full outside outline and shows as a thin stripe on the
+    outside. The holder is glued base-up under it as before. It carries the 1.8 mm alignment lip into the front-shell
+    rebate (lip gaps around the screws and across the jack end), the **switch / USB-C / jack tongues** (moved from the back shell), the
+    PCB edge ribs, the pin slots, the wire groove, the holder holes and four Ø2.4 screw holes.
+  * **Back shell** (z −28.75 .. −7.15): plain tub. Snaps, ledges, lip, tongues, the old 2 frame-screw columns and the pry
+    notch are gone. Four corner columns inside the side walls (faces 0.3 mm from the holder) have **Ø4.2 counterbores
+    from the back face** down to a **2.2 mm web** with a Ø2.4 clearance hole.
+* **Screws: 4 × M2 × 10 pan-head self-tapping** (head ≤ Ø3.8 × 1.3) at **X ±13.2, Y 2.05 and 78.3** (level with the outer
+  corner-arc centres). They go from the back face through the column web and the frame into **front-shell bosses r 1.7
+  with Ø1.7 pilots** (lead-in cone; pilot 1.0 deeper than the tip). Head seat z −9.35 (19.4 mm below the back face: use a slim
+  driver), tip z +0.65, **6.2 mm of thread** in the front shell. The old 2 × M2 × 8 countersunk frame screws are gone.
+* **Clearances:** back-shell column → holder 0.3 mm; front boss → board edge ≥ 0.95 (board 21 wide at the ends);
+  counterbore → outer skin 0.7, → column inner face 0.35; screw shank → holder 0.85, → PCB 1.70 (fit report). The counterbore rims cut
+  the back-face edge rounding (r 2) about 0.5 mm deep at the four corners (cosmetic). The holder's top corners sit 0.14
+  from the cavity's r 3 corners (unchanged from before).
+* **Side openings through the thicker walls:** the switch stem is 2.25 mm longer (knob position unchanged relative to
+  the outer face); the USB-C plug recess outside is now 2.45 mm deep (13 × 7.6, stops 0.55 outside the receptacle face as before);
+  slot notches from the split: stem 2.25, flange pocket 1.65, USB-C 4.08, jack 2.93 mm.
+* **Assembly:** front shell face down → carrier, plungers, board (3 screws), knob → frame + holder (tongues up) onto
+  it → back shell over the holder → 4 screws from the back. The fit check sweeps each step (all clear).
+* The frame STL was renamed `stl/mi03_battery_frame.stl`. New sections: `previews/section_corner_screws_x13.2.png`,
+  `section_corner_screws_y2.05.png`, `section_corner_screws_y78.3.png`, `section_plan_z-12.png`. The old
+  `section_frame_back_mount*.png` and `section_snap_y62.png` were removed. **CAD only: not printed.**
 
 ## What changed in t132u (2026-11-28): 3.5 mm shorter, bottom holes moved, open-ended side slots
 Victor: "the MI03 case need to be 3.5mm shorter at the bottom, the bottom 2 board mounting holes need to be moved in
@@ -126,26 +166,21 @@ Z = 0 at the PCB back face.
 | +2.50 | Button cap tops (1 mm body + 0.5 mm cap) |
 | 0 to +1.0 | PCB |
 | −5.25 | Bottom of the jack, the deepest part on the back (switch −3.8, USB-C −3.1) |
-| −5.55 | Top of the battery frame (0.3 mm air gap under the jack) |
+| −5.55 | Top of the battery frame (0.3 mm air gap under the jack) = front shell / frame split (t142u) |
 | −7.15 | Underside of the frame = glue face = holder base (holder mounted **base up**) |
-| **−8.15** | **Front/back split** (back-shell lip up to −6.35) |
+| −7.15 | (t142u) frame / back shell split. The front shell / frame split is at −5.55, frame lip up to −3.75 |
 | −26.75 | Lowest point of the cell (holder plus cell assumed 19.6 mm) |
 | −27.15 | Top of the floor (0.4 mm clearance) |
 | −28.75 | Back face (1.6 mm floor, as in OpenALD) |
 
-**Outside size: 27.5 mm wide × 86.25 mm long × 34.83 mm thick** (t132u; was 89.75 long). The switch knob sticks out another 2.45 mm on one
+**Outside size: 32.0 mm wide × 86.25 mm long × 34.83 mm thick** (t142u: was 27.5 wide; t132u: was 89.75 long). The switch knob sticks out another 2.45 mm on one
 side.
 
-## Battery-frame mounting (t132u: back mount only)
-2 × **M2 × 8** 90° countersunk self-tapping screws from **above** the plate, down into back-shell columns at
-**X ±9.0, Y 1.05** (r 1.6, floor to z −7.25, merged into the end wall, 1.6 mm pilots 7 mm deep). Frame + holder + cell
-live in the back shell; the front + board unit snaps on over them. Cell swap: unclip, lift off the front unit, undo the
-2 screws, lift the frame + holder out, swap, reverse.
-
-The plate also rests on the back-shell ledges (0.1 mm below it: both long sides and across the jack end), and the
-front shell's top-end post (0.05 mm above the plate) bears on it when the case is closed. The old option "front"
-(frame screwed up into front-shell bosses beside the jack) was retired in t132u because those bosses would now sit
-under the board end and block the board dropping in.
+## Battery-frame mounting (t142u: sandwich)
+The frame is clamped between the front and back shells by the **4 × M2 × 10 pan-head self-tapping corner screws**
+(see the t142u section). Its lip locates it in the front-shell rebate, and the front shell's top-end post (0.05 mm above
+the plate) backs up its top end. Cell swap: undo the 4 screws, lift off the back shell, take the cell out of the holder
+(the frame and holder stay on the front unit), reverse. (Before t142u: 2 × M2 × 8 countersunk into back-shell columns + snaps.)
 
 ## How it goes together
 1. **Battery frame and holder.** Trim the holder's two PC pins to **1.4 mm or less** and solder 26–28 AWG silicone
@@ -167,12 +202,12 @@ under the board end and block the board dropping in.
    carrier's socket, which is open toward the board. Fix it with **3 × M2 × 4 self-tapping pan-head screws** from
    the back of the board into the front-shell bosses (top hole and both bottom corners).
 5. **Knob.** Press the switch knob onto the stem from outside (tight fit, add a drop of CA glue).
-6. **Battery frame.**
-   * Put the frame into the back shell and drive 2 × M2 × 8 countersunk screws from the top of the
-     plate into the two columns. Insert the cell (from the open side of the holder, before the frame goes in).
-7. **Close.** Press the back shell onto the front unit until the four snaps click; its tongues slide up into the
-   switch, USB-C and jack notches and close them. To open, use the pry notch at the
-   top end.
+6. **Battery frame (t142u).** Insert the cell in the holder. Lower the frame (holder underneath, lip and tongues
+   toward the front shell) onto the front unit: the lip enters the rebate and the tongues slide into the switch,
+   USB-C and jack notches and close them.
+7. **Close (t142u).** Put the back shell over the holder onto the frame and drive the **4 × M2 × 10 pan-head
+   self-tapping screws** from the back face through the counterbores, the frame and into the front-shell bosses.
+   Snug only: the pilots are in plastic.
 
 ## Controls and openings
 * **S1 and S3** (37.25 and 45 mm from the top) use through-case plungers. The 3.1 mm stem passes through a 3.5 mm
@@ -182,7 +217,7 @@ under the board end and block the board dropping in.
   near 1 mm (`pinhole_clr`). Each has a 2.4 mm lead-in cone on the outside and a 3.0 mm guide tube that ends 0.35 mm
   above the button cap.
 * **Power switch (two-piece cap).** (t132u: the slot and pocket are again open toward the split and closed by a
-  back-shell tongue; the cap stays two pieces so the knob can be pressed on from outside after the board is in.)
+  battery-frame tongue since t142u; the cap stays two pieces so the knob can be pressed on from outside after the board is in.)
   * **Carrier:** 6 × 3.6 × 1.7 mm flange in a wall pocket (z −3.9..+0.1), and a 3 × 2.4 mm stem through a
     5.4 × 2.8 mm slot (both open below since t132u, see above). Its socket fits the 1.5 × 1.5 head with 0.1 mm per side and is open toward the board
     (and toward the inside), so the head drops in when the board goes in.
@@ -193,11 +228,11 @@ under the board end and block the board dropping in.
   fully rounded ends, radius 1.88 mm** (half the opening height). It keeps the same 0.25 mm clearance per side
   around the 8.94 × 3.26 mm shell (`usb_open_clr`) and the same position (centre 27 mm from the top, 1.47 mm below
   the board's back face). Before, it was a rectangle with 0.4 mm corners. (t132u: the old drop-in channel is gone; the wall
-  is notched from the split up to the opening's centre line and the back-shell tongue forms the lower half.) The stand-in receptacle in the fit check is stadium-shaped too.
+  is notched from the split up to the opening's centre line and the battery-frame tongue (t142u; was the back shell) forms the lower half.) The stand-in receptacle in the fit check is stadium-shaped too.
   Close-up: `previews/closeup_usb_c_opening.png`; shape section: `previews/section_usb_opening_x-13.1.png`.
   The 13 × 7.6 mm OpenALD-style plug recess outside is unchanged. The recess stops 0.55 mm outside the receptacle face.
 * **Headphone jack (t132u).** The 5 mm barrel passes through the end wall and ends 0.30 mm proud, in a Ø5.6 mm
-  hole (0.6 mm edge break) split at the jack axis: upper half in the front shell, lower half in the back-shell tongue.
+  hole (0.6 mm edge break) split at the jack axis: upper half in the front shell, lower half in the battery-frame tongue (t142u).
   Any plug fits as on the bare board.
 * **LCD window.** It is 18.4 × 12.2 mm (2026-11-21), with a 0.8 mm 45° bezel.
   * The top edge now covers **2.0 mm** of the glass (`lcd_top_cover`), so the window starts 8.75 mm from the board
@@ -245,9 +280,9 @@ it in place:
 ## Hardware
 * Board: **3 × M2 × 4 self-tapping pan-head screws** (top hole and both bottom corners, from the board back into the
   front shell; 1.7 mm pilots).
-* Battery frame: **2 × M2 × 8 90° countersunk self-tapping** (plate top into back-shell columns;
-  1.6 mm pilots).
-* Back shell: no screws (4 snaps).
+* Case (t142u): **4 × M2 × 10 pan-head self-tapping** (head ≤ Ø3.8 × 1.3), from the back face through the back
+  shell and the battery frame into the front shell (1.7 mm pilots, 6.2 mm thread). Replaces the 2 × M2 × 8 countersunk
+  frame screws and the snaps.
 * No heat-set inserts any more.
 * MPD BH-18650-PC holder and an 18650 cell (see the battery notes below).
 * About 2 × 120 mm of 26–28 AWG silicone wire.
@@ -257,24 +292,27 @@ it in place:
 * Optional: 2 × 2-56 or M2.5 screws and nuts through the holder's 3.2 mm holes.
 
 ## Printing
-* **Front shell:** front face down. Bosses, tubes and the top-end post grow upward. Since t132u the switch, USB-C and jack openings are open toward
+* **Front shell:** front face down. Bosses (including the t142u corner bosses), tubes and the top-end post grow upward. Since t132u the switch, USB-C and jack openings are open toward
   the split, so they print as notches without bridges.
-* **Back shell:** floor down. The frame ledges have 45° undersides; the snap bumps have 45° flanks. The t132u tongues
-  stand up from the lip line; their top edges carry the lower half of the USB-C / jack openings (short overhangs).
-* **Battery frame:** flat glue face down, ribs up. Use 4 or more perimeters and 30% or more infill so the plate is stiff.
+* **Back shell (t142u):** floor (back face) down. The corner counterbores open on the bed; the 2.2 mm webs on top
+  of them are short bridges (Ø4.2) with the Ø2.4 holes in them.
+* **Battery frame:** flat glue face down, ribs, lip and tongues up (t142u: the tongues' top edges carry the lower half
+  of the USB-C / jack openings, short overhangs). Use 4 or more perimeters and 30% or more infill so the plate is stiff.
 * **Plungers:** flange down. **Switch carrier:** flange inner face down (stem up). **Switch knob:** knob face down.
 * PETG or PLA with 0.2 mm layers. No supports are expected.
 
 ## Fit check (`fit_report.txt`)
-All seven STLs are watertight and each is a single body. Everything was checked in the assembled position, (t132u: back frame mount only): front shell, back shell, battery frame, plungers, switch carrier and knob, the PCB outline,
-LCD and buttons, jack, USB-C, switch, the inverted 18650 holder with its cell, board screws and frame screws.
+All six STLs are watertight and each is a single body. Everything was checked in the assembled position: front shell, back shell, battery frame, plungers, switch carrier and knob, the PCB outline,
+LCD and buttons, jack, USB-C, switch, the inverted 18650 holder with its cell, board screws and the corner screws.
 **Result: PASS, no unexpected interferences.**
 * **Drop-in sweep:** the board with LCD, buttons, jack, USB-C and switch was moved straight along Z from 14 mm out
   to 0.3 mm from home in 0.25 mm steps: it touches neither the front shell nor the switch carrier anywhere.
-* **t132u sweeps:** the switch carrier moved along Z into its open slot from 12 mm out, and the back shell's tongues
-  moved into the front-shell notches from 14 mm out, clear the front shell, board unit, carrier, frame and holder.
-  Minimum gaps: tongue → carrier 0.35, → jack/USB-C/switch 0.25, → front shell 0.15 mm.
-* Frame screws only touch their own pilots in the back-shell columns.
+* **Sweeps (t142u assembly order):** the switch carrier moved along Z into its open slot from 12 mm out; the
+  battery frame (with lip and tongues) and the glued holder moved onto the front unit (front shell, board unit,
+  carrier, knob, plungers) from 14 mm out; the back shell moved over the holder onto the frame from 30 mm out. All
+  clear at every 0.25 mm step. Minimum gaps: tongue → carrier 0.35, → jack/USB-C/switch 0.25, → front shell 0.15 mm.
+* **Corner screws (t142u)** touch only the front shell (thread in the 1.7 pilots); Ø1.6 screw cores miss the front
+  shell entirely (pilots coaxial and deep enough). They clear the frame, the back shell, the holder (0.85) and the PCB (1.70).
 * With the press ribs turned off, the LCD frame clears the LCD, the backlight and the PCB completely. With them on,
   the 12 ribs touch the glass 0.150 mm deep, all within the glass border.
 * **Glue area:** 1586 mm² of flat contact between the frame and the holder base, out of 1624 mm².
@@ -325,6 +363,12 @@ from the measurements, not against the real parts.
    * The pins must be trimmed to 1.4 mm or less, or they will poke above the frame into the 0.3 mm gap under the
      jack.
    **Check that your cell fits:** protected 18650s are often 69–70 mm long and may not fit this holder.
+10. **t142u sandwich (CAD only).** 6.2 mm of M2 self-tapping thread in a printed Ø1.7 pilot holds (snug, don't
+    strip); the Ø4.2 counterbore webs (2.2 mm) bridge cleanly; the 0.35 mm column skin beside the holder and the 0.7 mm
+    outer skin print solid; a slim driver reaches the heads 19.4 mm deep; the 0.5 mm notches where the counterbores
+    cut the back-face edge rounding are acceptable; the USB-C plug reaches through the 2.45 mm deep recess in the
+    thicker wall; the 2.25 mm longer switch stem is stiff enough; the board corner radii (r 6 top, r 4 bottom) are
+    still assumed (the corner bosses are ≥ 0.95 from the modelled board edge).
 
 ## Battery and charging notes
 * An 18650 is the same Li-ion chemistry (3.7 V nominal, 4.2 V full) as the stock 502035 LiPo, so the stock charger's
