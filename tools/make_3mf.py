@@ -19,7 +19,7 @@ FAM = {   # family: (stl dir, output 3MF, scad that must carry the palette, part
     "feather": ("radio_adafruit_feather_rp2040/case", "radio_adafruit_feather_rp2040/case/openald_feather_case_colored.3mf",
                 "radio_adafruit_feather_rp2040/case/openald_feather_case.scad", ["case_bottom", "case_top", "deck"]),
     "mi03": ("mi03_case/stl", "mi03_case/stl/mi03_case_colored.3mf", "mi03_case/mi03_case.scad",
-             ["mi03_front_shell", "mi03_back_shell", "mi03_battery_frame_front_mount", "mi03_battery_frame_back_mount",
+             ["mi03_front_shell", "mi03_back_shell", "mi03_battery_frame_back_mount",
               ("mi03_button_plunger", 2), "mi03_switch_carrier", "mi03_switch_knob"]),
     "dock": ("charging_dock/case", "charging_dock/case/openald_dock_colored.3mf", "charging_dock/case/openald_dock.scad",
              ["dock_top_shell", "dock_base", "dock_floor_pads_x6"]),

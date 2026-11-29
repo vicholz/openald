@@ -6,13 +6,13 @@ matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path
 F='/tmp/mi03fit/'
-def parts(m='front'):
+def parts(m='back'):
     return [('front_raw','#E8731A','front shell'),('back_raw','#F7C08A','back shell'),(f'frame_raw_{m}','#8C3B0C',f'battery frame ({m} mount)'),
             ('plungers_raw','#D62828','plungers'),('carrier_0','#E5B80B','switch carrier'),('knob_0','#7A0F2E','switch knob'),
             ('ghost_pcb','darkgreen','PCB'),('ghost_front','black','LCD / buttons'),('ghost_back_0','#7a7a7a','jack / USB-C / switch'),
             ('ghost_holder','#696969','18650 + holder'),('ghost_board_screws','#4A4A4A','board screws (M2)'),(f'frame_screws_{m}','#222222',f'frame screws ({m})')]
 _cache={}
-def draw(ax, origin, normal, to2d, m='front'):
+def draw(ax, origin, normal, to2d, m='back'):
     for n,c,lab in parts(m):
         if n not in _cache: _cache[n]=trimesh.load(F+n+'.stl')
         s=_cache[n].section(plane_origin=origin, plane_normal=normal)
@@ -39,27 +39,27 @@ YZ=lambda p:p[:,[1,2]]; XZ=lambda p:p[:,[0,2]]
 # lengthwise at X=0
 fig,ax=plt.subplots(figsize=(13,5.5)); draw(ax,[0,0,0],[1,0,0],YZ); split_line(ax)
 ax.set_xlabel('Y (mm)  [top end of board at Y=80, jack end left]'); ax.set_ylabel('Z (mm)  [PCB back face = 0]')
-save(fig,ax,'section_buttons_x0.png','Section X=0: S5..S1, LCD, jack (barrel inside the end wall), 18650; split below the frame')
+save(fig,ax,'section_buttons_x0.png','Section X=0: S5..S1, LCD, jack (t132u: barrel through the end wall), 18650; split below the frame')
 fig,ax=plt.subplots(figsize=(11,4.5)); draw(ax,[0,0,0],[1,0,0],YZ); ax.set_xlim(2,50); ax.set_ylim(-8,8)
 save(fig,ax,'section_buttons_zoom.png','Section X=0, zoom: plungers S1/S3 (right), pin guide tubes S2/S4/S5')
 # switch / USB-C (Y = 53)
 fig,ax=plt.subplots(figsize=(8,8)); draw(ax,[0,53,0],[0,1,0],XZ); split_line(ax)
 ax.set_xlabel('X (mm)  [+X = switch side, -X = USB-C side]'); ax.set_ylabel('Z (mm)')
-save(fig,ax,'section_switch_usb.png','Section Y=53: switch carrier+knob (right) and USB-C (left) both in the FRONT shell')
+save(fig,ax,'section_switch_usb.png','Section Y=53 (t132u): switch carrier+knob (right) and USB-C (left) in open-ended front-shell slots closed from below by back-shell tongues')
 fig,ax=plt.subplots(figsize=(10,6)); draw(ax,[0,53,0],[0,1,0],XZ); split_line(ax); ax.set_xlim(-16,18); ax.set_ylim(-10,6)
-save(fig,ax,'section_switch_usb_zoom.png','Section Y=53 zoom: closed switch slot + pocket and drop-in channel (right); USB-C opening, recess, drop-in channel (left)')
+save(fig,ax,'section_switch_usb_zoom.png','Section Y=53 zoom (t132u): switch stem slot + flange pocket open to the split, back-shell tongue below (right); USB-C opening split at its centre line, tongue below (left)')
 fig,ax=plt.subplots(figsize=(10,6)); draw(ax,[13.0,0,0],[1,0,0],YZ); split_line(ax); ax.set_xlim(44,62); ax.set_ylim(-10,6)
-save(fig,ax,'section_switch_wall_x13.png','Section X=13 (inside the switch-side wall): closed slot around the stem, pocket, head channel below')
+save(fig,ax,'section_switch_wall_x13.png','Section X=13 (inside the switch-side wall, t132u): stem slot open to the split, back-shell tongue filling it below the stem')
 # jack end
 fig,ax=plt.subplots(figsize=(11,6)); draw(ax,[0,0,0],[1,0,0],YZ); split_line(ax); ax.set_xlim(-8,14); ax.set_ylim(-12,7)
-save(fig,ax,'section_jack_end.png','Section X=0 at the jack end: barrel 1.2 inside the end wall, 6.8 mm plug hole + 7.8 counterbore, all in the front shell')
-fig,ax=plt.subplots(figsize=(9,7)); draw(ax,[0,-5.5,0],[0,1,0],XZ); split_line(ax)
-save(fig,ax,'section_jack_end_wall.png','Section Y=-5.5 (through the end wall): plug hole entirely above the split')
+save(fig,ax,'section_jack_end.png','Section X=0 at the jack end (t132u, 3.5 mm shorter): barrel through the end wall (0.3 proud), 5.6 mm hole split at the axis, back-shell tongue below')
+fig,ax=plt.subplots(figsize=(9,7)); draw(ax,[0,-2.0,0],[0,1,0],XZ); split_line(ax)
+save(fig,ax,'section_jack_end_wall.png','Section Y=-2.0 (through the end wall, t132u): upper half of the 5.6 mm hole in the front shell, lower half in the back-shell tongue')
 # frame options
-for m, x in [("front", 5.3), ("back", 9.0)]:
+for m, x in [("back", 9.0)]:   # t132u: option "front" retired
     fig,ax=plt.subplots(figsize=(11,6)); draw(ax,[x,0,0],[1,0,0],YZ,m); split_line(ax); ax.set_xlim(-8,14); ax.set_ylim(-29.5,7)
-    save(fig,ax,f'section_frame_{m}_mount.png',f'Section X={x}: frame_mount="{m}": ' + ('M2x5 CSK from under the plate into the front-shell boss (frame joins the front + board unit)' if m=='front' else 'M2x8 CSK from above into the back-shell column; front boss bears on the plate'))
-    fig,ax=plt.subplots(figsize=(9,7)); draw(ax,[0,-2.05 if m=="front" else 0.3,0],[0,1,0],XZ,m); split_line(ax); ax.set_ylim(-29.5,7)
+    save(fig,ax,f'section_frame_{m}_mount.png',f'Section X={x}: frame_mount="{m}": ' + ('M2x5 CSK from under the plate into the front-shell boss (frame joins the front + board unit)' if m=='front' else 'M2x8 CSK from above into the back-shell column'))
+    fig,ax=plt.subplots(figsize=(9,7)); draw(ax,[0,1.05,0],[0,1,0],XZ,m); split_line(ax); ax.set_ylim(-29.5,7)
     save(fig,ax,f'section_frame_{m}_mount_across.png',f'Section through the frame screw line, frame_mount="{m}"')
 # S1, plan, LCD, frame mid-length
 fig,ax=plt.subplots(figsize=(8,8)); draw(ax,[0,80-37.25,0],[0,1,0],XZ); split_line(ax)
@@ -78,4 +78,4 @@ fig,ax=plt.subplots(figsize=(11,6)); draw(ax,[0,62,0],[0,1,0],XZ); split_line(ax
 save(fig,ax,'section_snap_y62.png','Section Y=62: snap bump on the back-shell lip in the front-shell rebate groove')
 # USB-C opening shape: plane through the 0.4 mm skin between the plug recess and the drop-in channel (X = -13.1)
 fig,ax=plt.subplots(figsize=(8,5)); draw(ax,[-13.1,0,0],[1,0,0],YZ); ax.set_xlim(44,62); ax.set_ylim(-9,6)
-save(fig,ax,'section_usb_opening_x-13.1.png','Section X=-13.1 (wall skin): stadium USB-C opening 9.44 x 3.76, end radius 1.88, around the receptacle')
+save(fig,ax,'section_usb_opening_x-13.1.png','Section X=-13.1 (wall, t132u): stadium USB-C opening 9.44 x 3.76, end radius 1.88; lower half in the back-shell tongue')

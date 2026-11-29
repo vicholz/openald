@@ -20,7 +20,9 @@
 
 part = "assembly";  // front | back | battery_frame | plunger | switch_carrier | switch_knob | print | assembly | exploded | closed
                     // front_raw | back_raw | frame_raw | plungers_raw | cap_raw | ghost_* | board_unit (fit-check poses)
-frame_mount = "front"; // "front" = frame screws over the board into front-shell bosses | "back" = into back-shell columns
+frame_mount = "back";  // "back" = frame screws into back-shell columns (the only option since t132u).
+                       // "front" (frame screwed up into front-shell bosses beside the jack) is RETIRED in t132u: with the
+                       // case 3.5 mm shorter those bosses would sit under the board end and block the board dropping in.
 cap_shift = 0;      // switch cap / actuator offset along Y for travel checks (-sw_travel/2 .. +sw_travel/2)
 
 // ================= Victor's measurements (mm, d = from the top end) =================
@@ -31,8 +33,12 @@ pcb_end_r_top = 6;      // ASSUMED rounding of the top end ("semicircular-ish" i
 pcb_end_r_bot = 4;      // ASSUMED rounding of the bottom corners
 // mounting holes [x, d, diameter, use]   use: "screw_back" (screw from the PCB back into the front shell),
 // "screw_thru" (screw from the front face into an insert in the back shell), "pin" (locating pin), "none"
-hole_bot_d    = 74;     // 2026-11-21: moved down 1 mm (was 73): 6 mm from the bottom end
-hole_bot_in   = 2.1;    // ASSUMED: "1 mm from left and right" read as hole EDGE 1 mm from the board edge (2.2 mm hole)
+// t132u (2026-11-28) Victor: "the bottom 2 board mounting holes need to be moved in towards each other and up 1mm
+// diagonally": each hole moves 1.0 mm along a 45-degree diagonal, 0.7071 inward (X) and 0.7071 up toward the top (Y).
+// Was d 74 / 2.1 in from the edge (x +-8.40, Y 6.00); now d 73.2929 / 2.8071 in (x +-7.6929, Y 6.7071).
+hole_bot_move = 1.0;    // diagonal move (mm)
+hole_bot_d    = 74 - hole_bot_move/sqrt(2);     // 2026-11-21 value 74 (6 mm from the bottom end), moved up 0.7071
+hole_bot_in   = 2.1 + hole_bot_move/sqrt(2);    // 2026-11-21 value 2.1 (hole edge 1 mm from the board edge), moved in 0.7071
 holes = [[0, 3.75, 3.2, "screw_back"],
          [0, 28,   2.25, "none"],        // set "pin" for a 1.9 mm locating pin (off: LED pads/wires sit near here)
          [-(21/2-hole_bot_in), hole_bot_d, 2.2, "screw_back"],   // 2026-11-22: all board screws go from the
@@ -75,8 +81,11 @@ clr     = 0.5;     // PCB edge to inner wall (OpenALD)
 end_clr_top = 1.3; // top end: room for the closing snap tab
 jack_tip_clr = 1.2; // 2026-11-22: jack barrel tip to the inner end wall (barrel now fully inside so the board drops in;
                    // 1.2 rather than 0.2 so the option-"front" frame screws fit between the board end and the plate edge)
-jack_plug_d = 6.8;  // ASSUMED: hole in the end wall for the plug overmold
-jack_cbore = [7.8, 1.0];  // outside counterbore around the plug hole: plug reaches 1.2 + 2.0 - 1.0 = 2.2 mm in to the barrel face
+// t132u: the case is 3.5 mm shorter at the bottom (jack) end, so the jack barrel now goes THROUGH the end wall (its tip
+// 0.30 mm proud of the outside face) in a U-slot that is open toward the split; a back-shell tongue closes it below.
+bot_shorten = 3.5;          // Victor (t132u): "the MI03 case need to be 3.5mm shorter at the bottom"
+jack_hole_clr = 0.3;        // per side around the (ASSUMED 5.0 mm) barrel -> 5.6 mm hole (was a 6.8 hole + 7.8 counterbore)
+jack_body_relief = 0.3;     // the jack body's end sits 0.05 mm into the new end wall: 0.3 mm relief in its inner face
 top_clear = 0.3;   // air above the LCD glass
 // battery frame (2026-11-21): a flat plate between the PCB and the 18650; the holder is glued BASE-UP to its underside
 frame_gap  = 0.3;  // air between the lowest back part (jack, 5.25 mm) and the frame top
@@ -94,8 +103,11 @@ split_below_frame = 1.0;  // front/back split this far below the battery frame u
 snap_ys = [18, 62];  snap_len = 8;  snap_bump = 0.3;   // snap bumps on the lip, both long sides
 // battery-frame fasteners (M2 x 90-degree countersunk self-tapping, e.g. DIN 7982 / ISO 7050 2.2 or M2 "PT" style)
 frame_pilot_d = 1.6;  frame_csk_d = 4.0;  frame_boss_r = 1.9;
-frame_screw_front = [5.3, -2.05];   // option "front": [+-X, Y] of the front-shell bosses (beside the jack body, +-3)
-frame_screw_back  = [9.0, 0.3];    // option "back":  [+-X, Y] of the back-shell columns (in the end corners)
+frame_screw_front = [5.3, 1.45];    // option "front": [+-X, Y] of the front-shell bosses (beside the jack body, +-3)
+                                    // t132u: Y -2.05 -> 1.45 (+3.5, same 2.4 mm from the end wall as before)
+frame_screw_back  = [9.0, 1.05];   // option "back":  [+-X, Y] of the back-shell columns (in the end corners).
+                                    // t132u: Y 0.3 -> 1.05 so the countersunk head clears the shorter end wall (0.1 mm);
+frame_col_r = 1.6;                  // column radius (was frame_boss_r 1.9) so it still clears the holder (Y 2.9) by 0.25
 frame_screw_len   = [5, 8];        // M2 countersunk length: option "front", option "back"
 frame_boss_top = -2.0;             // front bosses stop 2 mm below the PCB back face (clear of back-side parts <= 1.8 mm)
 frame_rib = [10.1, 10.9];           // PCB edge support ribs on the frame (X range, both sides), d = ledge_d
@@ -169,7 +181,7 @@ z_floor_in = z_cell_low - cell_floor_clr;
 Zb         = z_floor_in - floor_t;          // back outer face (negative)
 in_x1 = pcb_wmax/2 + clr;  in_x0 = -in_x1;
 in_y1 = Y(-end_clr_top);                    // top end
-in_y0 = Y(pcb_l + jack_body_out + jack_barrel_out + jack_tip_clr);// bottom end (jack barrel inside)
+in_y0 = Y(pcb_l + jack_body_out + jack_barrel_out + jack_tip_clr) + bot_shorten;  // bottom end (t132u: -4.45 -> -0.95)
 z_split = z_frame_bot - split_below_frame;  // front shell: z_split .. Zf, back shell: Zb .. z_split (+ lip)
 out_r = plan_r_in + wall;
 holder_y1 = in_y1 - 0.7;                   // + end at the top end wall (clears the 3 mm inner corner radius)
@@ -177,11 +189,22 @@ holder_y0 = holder_y1 - holder_l;
 sw_x   = pcb_halfw(sw_d);                   // switch body face (board edge)
 sw_tip = sw_x + sw_head_out;
 usb_tip = -pcb_halfw(usb_d) - usb_out;
+usb_zc = -usb_hb + usb_h/2;  usb_ow = usb_w + 2*usb_open_clr;      // USB-C opening centre Z, opening width (Y)
+jack_hole_d = jack_barrel_d + 2*jack_hole_clr;
+sw_slot_z0   = sw_head_z - cap_stem[1]/2 - slot_clr;               // switch stem slot bottom
+sw_pocket_z0 = sw_head_z - cap_flange[1]/2 - slot_clr;             // flange pocket bottom
+sw_pocket_x1 = sw_x + 0.15 + cap_flange_t + slot_clr;              // flange pocket outer face
+assert(frame_mount=="back", "t132u: frame_mount=\"front\" is retired (its bosses would block the board in the shorter case)");
 echo(str("MI03 case outer: ", in_x1-in_x0+2*wall, " W x ", in_y1-in_y0+2*wall, " L x ", Zf-Zb, " T mm (knob adds ", cap_knob[2]+0.2, " mm on the switch side); split at z ", z_split, " (front shell ", Zf-z_split, ", back shell ", z_split-Zb, ")"));
 echo(str("Z stack: back face ", Zb, ", floor top ", z_floor_in, ", cell low ", z_cell_low, ", frame ", z_frame_bot, "..", z_frame_top, ", PCB 0..", pcb_t, ", LCD glass top ", z_glass, ", ceiling ", z_ceiling, ", front face ", Zf));
 echo(str("LCD: glass top ", z_glass, ", ceiling ", z_ceiling, ", press ", lcd_press, " tips at z ", z_glass-lcd_preload, " (preload ", lcd_preload, " mm), frame clearance ", lcd_frame_clr, "/side"));
 echo(str("Holder Y ", holder_y0, "..", holder_y1, " (cavity ", in_y0, "..", in_y1, ")"));
 echo(str("Switch tip x ", sw_tip, ", USB tip x ", usb_tip, ", inner wall ", in_x1));
+echo(str("t132u open slots (front shell cut from the split z ", z_split, "): switch stem slot ", cap_stem[0]+sw_travel+2*slot_clr, " wide (Y) up to z ", sw_slot_z0,
+  " (", sw_slot_z0-z_split, " deep), flange channel ", cap_flange[0]+sw_travel+2*slot_clr, " wide up to z ", sw_pocket_z0, " (", sw_pocket_z0-z_split, "); USB-C ", usb_ow,
+  " wide up to the opening centre z ", usb_zc, " (", usb_zc-z_split, "); jack ", jack_hole_d, " wide up to the axis z ", jack_axis_z, " (", jack_axis_z-z_split,
+  "); back-shell tongues ", fit, " smaller per side and on top"));
+echo(str("t132u bottom board holes: x +-", 21/2-hole_bot_in, ", Y ", Y(hole_bot_d), " (d ", hole_bot_d, ")"));
 
 // ================= helpers (from openald_case.scad) =================
 module rrect(x0,y0,x1,y1,r,h) { hull() for (x=[x0+r,x1-r]) for (y=[y0+r,y1-r]) translate([x,y,0]) cylinder(r=r,h=h); }
@@ -254,23 +277,44 @@ module screws() { board_screws(); frame_screws(); }
 
 // ================= openings (all in the FRONT shell) =================
 module usb_cuts() {
-  zc = -usb_hb + usb_h/2;  yc = Y(usb_d);
+  zc = usb_zc;  yc = Y(usb_d);
   // shell clearance through the wall: stadium (USB-C receptacle shape), ends radius = half the opening height
   // (2026-11-25; was a rectangle with 0.4 mm corners).  usb_open_clr = 0.25 per side, unchanged.
   translate([in_x0+0.5, yc, zc]) rotate([0,-90,0]) chamfered_hole(usb_h+2*usb_open_clr, usb_w+2*usb_open_clr, (usb_h+2*usb_open_clr)/2, wall+1, 0);
   // plug recess on the outside (OpenALD 13.0 x 7.6, r 3); stops usb_recess_gap outside the receptacle tip
   translate([in_x0-wall-1, yc, zc]) rotate([0,90,0]) linear_extrude(1 + (usb_tip-usb_recess_gap)-(in_x0-wall)) rr2d(7.6, 13.0, 3.0);
-  // drop-in channel: the receptacle sticks 1 mm into the wall, so the wall is relieved from the split up to it
-  // (stadium profile swept straight down to the split, so its top also follows the rounded opening)
-  translate([usb_tip-0.15, yc, 0]) rotate([0,90,0]) linear_extrude(in_x0+0.01-(usb_tip-0.15))
-    hull() for (z=[zc, z_split-1+(usb_h+2*usb_open_clr)/2]) translate([-z,0]) rr2d(usb_h+2*usb_open_clr, usb_w+2*usb_open_clr, (usb_h+2*usb_open_clr)/2);
+  // (t132u: the old drop-in channel is replaced by the open-ended slot in open_slots())
 }
-module jack_cuts() {   // plug hole + outside counterbore with a 45-degree chamfer (barrel ends jack_tip_clr inside the wall)
-  translate([0, in_y0+0.01, jack_axis_z]) rotate([90,0,0]) cylinder(d=jack_plug_d, h=wall+1);
-  translate([0, in_y0-wall+jack_cbore[1], jack_axis_z]) rotate([90,0,0]) cylinder(d=jack_cbore[0], h=jack_cbore[1]+1);
-  translate([0, in_y0-wall+0.4, jack_axis_z]) rotate([90,0,0]) cylinder(d1=jack_cbore[0], d2=jack_cbore[0]+2*1.4, h=1.4);
+module jack_cuts() {   // t132u: barrel hole (barrel d + 2 x jack_hole_clr) with a 0.3 mm outside edge break
+  translate([0, in_y0+0.01, jack_axis_z]) rotate([90,0,0]) cylinder(d=jack_hole_d, h=wall+1);
+  translate([0, in_y0-wall+0.3, jack_axis_z]) rotate([90,0,0]) cylinder(d1=jack_hole_d, d2=jack_hole_d+2*0.6, h=0.6);
 }
-// no lip/rebate along the straight part of the jack end wall (the front wall keeps its full 2 mm there, below the plug hole)
+// ---------- t132u open-ended slots ----------
+// Victor: "The top/front case needs to be shorter so the switch cap can slide into the slot where it goes (same with
+// usb-c connector) and the bottom part or frame of the case can cover them from the other side."
+// The front shell's walls are cut down from the split to the switch-stem slot, the switch-cap flange pocket, the USB-C
+// opening centre line and the jack axis, so the switch carrier, the USB-C receptacle and the jack barrel slide into
+// their openings straight along Z (with the board). Tongues on the back shell rise into those notches (fit per side)
+// and close them from the other side. o = shrink per side (0 = front-shell cut, fit = back-shell tongue).
+module open_slots(o=0, tongue=false) {
+  yc = Y(sw_d);
+  sl = cap_stem[0] + sw_travel + 2*slot_clr;  fl = cap_flange[0] + sw_travel + 2*slot_clr;
+  zb = tongue ? z_split - 0.5 : z_split - 1;
+  xi = tongue ? in_x1 : in_x1 - 1;
+  xs = tongue ? sw_pocket_x1 + o : xi;    // the tongue stays outside the flange pocket above the pocket floor
+  translate([xs, yc-sl/2+o, zb]) cube([in_x1+wall+1-xs, sl-2*o, sw_slot_z0-o-zb]);              // switch stem slot
+  translate([xi, yc-fl/2+o, zb]) cube([sw_pocket_x1-o-xi, fl-2*o, sw_pocket_z0-o-zb]);           // flange pocket channel
+  translate([in_x0-wall-1, Y(usb_d)-usb_ow/2+o, zb]) cube([wall+1+(tongue ? 0 : 1), usb_ow-2*o, usb_zc-o-zb]);  // USB-C
+  translate([-jack_hole_d/2+o, in_y0-wall-1, zb])                                                  // jack barrel
+    cube([jack_hole_d-2*o, wall+1+(tongue ? -(jack_body_relief+o) : 1), jack_axis_z-o-zb]);
+}
+module jack_relief() { translate([-(jack_body_w/2+0.2), in_y0-jack_body_relief, z_split-1]) cube([jack_body_w+0.4, jack_body_relief+0.01, 0.2-(z_split-1)]); }
+module tongues() {   // back-shell part
+  difference() {
+    intersection() { open_slots(fit, true); rounded_shell(Zb, Zf); }
+    usb_cuts(); jack_cuts();
+  }
+}
 module jack_end_no_lip() { translate([-(in_x1-plan_r_in), in_y0-wall-1, z_split-1]) cube([2*(in_x1-plan_r_in), wall+1, lip_h+3]); }
 // closed stem slot + flange pocket in the side wall, and a channel below the pocket so the switch head drops in
 module switch_cuts() {
@@ -281,18 +325,11 @@ module switch_cuts() {
   zp0 = sw_head_z - cap_flange[1]/2 - slot_clr;
   translate([in_x1-1, yc-sl/2, sw_head_z-cap_stem[1]/2-slot_clr]) cube([wall+2, sl, cap_stem[1]+2*slot_clr]);
   translate([in_x1-1, yc-fl/2, zp0]) cube([1+(sw_x+0.15+cap_flange_t+slot_clr)-in_x1, fl, cap_flange[1]+2*slot_clr]);
-  translate([in_x1-1, yc-hw/2, z_split-1]) cube([1+sw_tip+0.15-in_x1, hw, zp0-(z_split-1)+0.01]);
+  // (t132u: the old head channel below the pocket is part of the open-ended pocket channel in open_slots())
 }
 module lip_outline(o, h) { rrect(in_x0-o, in_y0-o, in_x1+o, in_y1+o, plan_r_in+o, h); }
 
 // ================= FRONT SHELL (z = z_split .. Zf) =================
-module frame_front_boss(sx) {   // option "front" battery-frame boss, merged into the jack end wall (45-degree top)
-  x = sx*frame_screw_front[0];  y = frame_screw_front[1];  r = frame_boss_r;
-  hull() {
-    translate([x, y, z_frame_top]) cylinder(r=r, h=frame_boss_top-z_frame_top);
-    translate([x-r, in_y0-0.5, z_frame_top]) cube([2*r, 0.5, frame_boss_top-z_frame_top+(y+r-in_y0)]);
-  }
-}
 module front_shell() {
   difference() {
     union() {
@@ -315,8 +352,7 @@ module front_shell() {
       for (i=[0:len(btn_d)-1]) if (!btn_press[i]) translate([0,Y(btn_d[i]),z_btn_top+tube_gap]) cylinder(d=tube_od, h=z_ceiling-z_btn_top-tube_gap+0.01);
       // post at the top end: holds the battery frame's top end (both options)
       translate([-3, in_y1-0.9, z_frame_top+0.05]) cube([6, 0.91, z_ceiling-z_frame_top-0.05+0.01]);
-      // battery-frame bosses in the jack end (screwed in option "front", they just bear on the plate in option "back")
-      for (sx=[-1,1]) frame_front_boss(sx);
+      // (t132u: the option-"front" battery-frame bosses in the jack end are gone, see frame_mount)
     }
     // rebate for the back-shell lip + snap grooves
     translate([0,0,z_split-0.01]) difference() { lip_outline(lip_t+fit, lip_h+0.3+0.01); translate([0,0,-1]) lip_outline(-0.01, lip_h+3); translate([0,0,-z_split+0.01]) jack_end_no_lip(); }
@@ -330,8 +366,7 @@ module front_shell() {
     // board screw pilots (M2 self-tapping)
     for (h=holes) if (h[3]=="screw_back") translate([h[0],Y(h[1]),z_pcb_top-0.01]) cylinder(d=pilot_d, h=z_ceiling-z_pcb_top-0.3);
     // battery-frame screw pilots
-    for (sx=[-1,1]) translate([sx*frame_screw_front[0], frame_screw_front[1], z_frame_top-0.01]) cylinder(d=frame_pilot_d, h=frame_boss_top-z_frame_top-0.2);
-    usb_cuts(); jack_cuts(); switch_cuts();
+    usb_cuts(); jack_cuts(); switch_cuts(); open_slots(); jack_relief();
   }
 }
 // ---------- LCD retaining frame (part of the front shell) ----------
@@ -384,6 +419,7 @@ module back_shell() {
         cavity(z_floor_in, z_split+1);
       }
       translate([0,0,z_split-0.01]) difference() { lip_outline(lip_t, lip_h+0.01); translate([0,0,-1]) lip_outline(0, lip_h+3); translate([0,0,-z_split+0.01]) jack_end_no_lip(); }
+      tongues();   // t132u: close the open-ended switch / USB-C / jack slots of the front shell from below
       // snap bumps (45-degree flanks) on the lip, both long sides
       for (sx=[-1,1]) for (y=snap_ys) translate([sx*(in_x1+lip_t-0.01), Y(y), z_split+lip_h/2]) mirror([sx>0 ? 0 : 1,0,0])
         hull() { translate([0,-snap_len/2,-0.65]) cube([0.01, snap_len, 1.3]); translate([snap_bump,-snap_len/2+0.3,-0.35]) cube([0.01, snap_len-0.6, 0.7]); }
@@ -405,8 +441,8 @@ module back_shell() {
       for (sx=[-1,1]) intersection() {
         cavity(z_floor_in-1, zt+1);
         hull() {
-          translate([sx*frame_screw_back[0], frame_screw_back[1], z_floor_in-0.01]) cylinder(r=frame_boss_r, h=zt-z_floor_in+0.01);
-          translate([sx*frame_screw_back[0]-frame_boss_r, in_y0-0.5, z_floor_in-0.01]) cube([2*frame_boss_r, 0.5, zt-z_floor_in+0.01]);
+          translate([sx*frame_screw_back[0], frame_screw_back[1], z_floor_in-0.01]) cylinder(r=frame_col_r, h=zt-z_floor_in+0.01);
+          translate([sx*frame_screw_back[0]-frame_col_r, in_y0-0.5, z_floor_in-0.01]) cube([2*frame_col_r, 0.5, zt-z_floor_in+0.01]);
         }
       }
     }
@@ -520,6 +556,7 @@ else if (part=="ghost_pcb") ghost_pcb();
 else if (part=="ghost_front") ghost_front_parts();
 else if (part=="ghost_back") ghost_back_parts(cap_shift);
 else if (part=="ghost_holder") ghost_holder();
+else if (part=="tongues_raw") tongues();
 else if (part=="ghost_screws") screws();
 else if (part=="ghost_board_screws") board_screws();
 else if (part=="ghost_frame_screws") frame_screws();

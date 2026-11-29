@@ -8,7 +8,7 @@ F = '/tmp/mi03fit'
 def L(n): return trimesh.load(os.path.join(F, n + '.stl'))
 bad = 0
 print("== Printable STLs ==")
-for n in ['mi03_front_shell', 'mi03_back_shell', 'mi03_battery_frame_front_mount', 'mi03_battery_frame_back_mount',
+for n in ['mi03_front_shell', 'mi03_back_shell', 'mi03_battery_frame_back_mount',
           'mi03_button_plunger', 'mi03_switch_carrier', 'mi03_switch_knob']:
     m = trimesh.load(f'stl/{n}.stl'); e = m.extents
     nb = len(m.split(only_watertight=False))
@@ -38,7 +38,7 @@ for cn, c in [('front_shell', front), ('back_shell', back)]:
     for gn, g in list(ghost.items()) + list(loose.items()): chk(cn, c, gn, g)
 for a, b in itertools.combinations(list(ghost.items()) + list(loose.items()), 2):
     chk(a[0], a[1], b[0], b[1])
-for m in ['front', 'back']:
+for m in ['back']:   # t132u: option "front" retired
     fr = L(f'frame_raw_{m}'); fs = L(f'frame_screws_{m}')
     print(f"\n== Battery frame, option frame_mount=\"{m}\" ==")
     chk(f'frame({m})', fr, 'front_shell', front); chk(f'frame({m})', fr, 'back_shell', back)
@@ -67,12 +67,28 @@ for dz in np.arange(0.3, 14.01, 0.25):
     if not (isinstance(v1, float) and isinstance(v2, float) and v1 < 1e-3 and v2 < 1e-3):
         bad += 1; worst += 1; print(f"board unit {dz:.2f} mm short of home: front {v1}  carrier {v2}  <-- CHECK")
 print(f"board (PCB + LCD + buttons + jack/USB-C/switch) moved straight along Z from 14 mm out to 0.3 mm from home: {'clear at every 0.25 mm step' if worst == 0 else 'COLLISIONS'} (last 0.15 mm = LCD rib preload)")
-fa = L('frame_raw_front'); unit = trimesh.util.concatenate([front, bu]); worst = 0
+# t132u: open-ended slots. The switch carrier drops into its slot along Z before the board; the back shell's tongues rise
+# into the front shell's notches last (checked on the tongues alone: the lip snaps flex on purpose while closing).
+worst = 0
 for dz in np.arange(0.1, 12.01, 0.25):
-    t = fa.copy(); t.apply_translation([0, 0, -dz])
-    vs = [vol(t, o) for o in (front, bu, car)]
-    if not all(isinstance(v, float) and v < 1e-3 for v in vs): bad += 1; worst += 1; print(f"frame(front) {dz:.2f} short: {vs}  <-- CHECK")
-print(f"option \"front\": frame moved along Z into the front + board unit from 12 mm out: {'clear' if worst == 0 else 'COLLISIONS'}")
+    t = car.copy(); t.apply_translation([0, 0, -dz]); v = vol(t, front)
+    if not (isinstance(v, float) and v < 1e-3): bad += 1; worst += 1; print(f"switch carrier {dz:.2f} short: front {v}  <-- CHECK")
+print(f"switch carrier moved along Z into its open-ended slot from 12 mm out: {'clear' if worst == 0 else 'COLLISIONS'}")
+tg = L('tongues_raw'); worst = 0
+for m in ['back']:
+    fr = L(f'frame_raw_{m}')
+    for dz in np.arange(0.1, 14.01, 0.25):
+        t = tg.copy(); t.apply_translation([0, 0, -dz])
+        vs = [vol(t, o) for o in (front, bu, car, fr, ghost['18650+holder'])]
+        if not all(isinstance(v, float) and v < 1e-3 for v in vs): bad += 1; worst += 1; print(f"tongues {dz:.2f} short (frame {m}): {vs}  <-- CHECK")
+print(f"back-shell tongues moved along Z into the front-shell notches from 14 mm out (both frame options): {'clear' if worst == 0 else 'COLLISIONS'}")
+for n, o in [('front_shell', front), ('pcb', ghost['pcb']), ('jack/usb/switch', ghost['jack/usb/switch']), ('switch_carrier', car), ('switch_knob', loose['switch_knob'])]:
+    chk('tongues', tg, n, o)
+# gaps at home: tongue top to the part it supports (switch stem, USB-C shell, jack barrel)
+def gap(a, b):
+    p, d, _ = trimesh.proximity.closest_point(b, a.vertices); return float(np.min(d))
+print(f"min gap tongues -> switch carrier {gap(tg, car):.2f} mm, -> jack/USB-C/switch ghost {gap(tg, ghost['jack/usb/switch']):.2f} mm, -> front shell {gap(tg, front):.2f} mm")
+
 print("\n== LCD frame ==")
 nop = L('front_raw_nopress')
 chk('front (no ribs)', nop, 'lcd+buttons', ghost['lcd+buttons']); chk('front (no ribs)', nop, 'pcb', ghost['pcb'])
