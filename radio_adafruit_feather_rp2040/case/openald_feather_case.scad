@@ -3,9 +3,14 @@
 // USB-C is the dock / charging port: centred across the bottom end face, 6.62 mm below the front face, mouth 1.0 mm
 // inside the face -- the same spot, width and thickness as the single-board radio, so both stand upright in the same
 // charging-dock pocket. The Feather's CHG LED, red LED and NeoPixel show through the front face (light tunnels).
-// Parts:  top    = front shell (front face, LED tunnels, RESET pin hole, jack / wheel / switch / USB-C openings, clamp posts)
-//         bottom = back shell (floor with the holder pocket, ledges for the deck, snap lip)
-//         deck   = plate between them: carries the Feather (pegs + standoffs), the thumbwheel cradle and the FM module
+// t141u (2026-11-28) SANDWICH: every component sets into the FRONT shell (Feather on peg posts, FM module on peg
+// standoffs, switch heat-staked in the wall, wheel in its wall slot); the deck = battery frame (holder glued base-up
+// to its underside) lies on top of them and is clamped between the shells by 4 x M2 x 8 pan-head self-tapping screws,
+// one per corner, from the back face through counterbored back-shell columns and the frame into front-shell bosses.
+// Parts:  top    = front shell (front face, LED tunnels, RESET pin hole, jack / wheel / switch / USB-C openings, posts, corner bosses)
+//         bottom = back shell (floor with the holder clearance pocket, 4 counterbored corner screw columns)
+//         deck   = battery frame, full outside outline between the shells: holder glued under it; Feather standoffs,
+//                  FM posts, wheel cradle, switch backing ribs, alignment lip and the USB-C / wheel / jack tabs on top
 // All dimensions come from case_params.scad (scripts/gen_case_params.py <- scripts/layout.py).
 // Frame: X across (0 = centre, +X = right / wheel side), Y = 0 at the inner face of the bottom (USB-C) end wall,
 // Z = 0 at the back face.
@@ -20,11 +25,15 @@ part = "assembly";   // top | bottom | deck | print | assembly | closed | top_ra
 sec_y = 2.0;         // section plane for part="section"
 sec_x = 0.0;         // section plane for part="xsection"
 
-lip_h = 1.4;  lip_t = 0.9;  fit = 0.15;
-snap_len = 8;  snap_bump = 0.3;
-snap_ys = [16, 84];     // both long walls: clear of the wheel notch (right) and the switch groove (left)
-deck_clr = 0.2;         // deck edge to the inner walls
-ledge_w = 1.0;
+lip_h = 1.4;  lip_t = 0.9;  fit = 0.15;   // t141u: the alignment lip is on the frame (snaps removed: screws)
+ledge_w = 1.0;          // (only used to place the wire slots now; the frame rests on the back-shell rim)
+// t141u corner screws: M2 x 8 pan head (head <= 3.8 x 1.3) self-tapping, same family as the MI03 board screws
+scr_len = 8;  scr_pilot = 1.7;  scr_clr = 2.4;  scr_cb_d = 4.4;  scr_web = 2.2;   // web under the head (back shell)
+scr_xy = [[-14.2, 1.9], [14.2, 1.9], [-14.4, 92.8], [14.4, 92.8]];   // bottom corners, top corners
+boss_r = [1.7, 1.7, 1.7, 1.7];       // front-shell bosses (merged into both walls); >= 0.27 to the Feather board edge
+col_r = 3.2;                          // back-shell columns (cb 4.4 + 1.0 wall), >= 0.55 to the holder
+fm_deck_post_d = 5.0;                 // t141u: was 6.0, clears the top corner bosses
+holder_pocket_clr = 0.4;              // floor pocket margin around the hanging holder
 post_d = 3.0;
 asm_fit = 0.2;
 $fn = 40;
@@ -40,7 +49,7 @@ module cavity(z0,z1) { translate([0,0,z0]) rrect(IN_X0,IN_Y0,IN_X1,IN_Y1,IN_R,z1
 module lip_outline(o,h) { rrect(IN_X0-o,IN_Y0-o,IN_X1+o,IN_Y1+o,IN_R+o,h); }
 module bx(b) { translate([b[0],b[2],b[4]]) cube([b[1]-b[0],b[3]-b[2],b[5]-b[4]]); }
 
-echo(str("Feather case outer: ", W_OUT, " W x ", IN_L+2*WALL, " L x ", T, " T; split Z ", Z_SPLIT, " (front shell ", T-Z_SPLIT, ", back shell ", Z_SPLIT, ")"));
+echo(str("Feather case outer: ", W_OUT, " W x ", IN_L+2*WALL, " L x ", T, " T; front shell Z ", Z_SPLIT, "..", T, ", battery frame (deck) Z ", DECK_Z0, "..", DECK_Z1, ", back shell Z 0..", DECK_Z0));
 echo(str("Dock USB-C centre X ", DOCK_USB_X, " (centred), ", T-DOCK_USB_Z, " below the front face, mouth ", DOCK_USB_MOUTH_Y-(IN_Y0-WALL), " inside the bottom end face"));
 
 // ---------------- derived positions ----------------
@@ -59,6 +68,11 @@ sw_knob_b  = [sw_plate_x1, sw_plate_x1+SW_L, SW_Y-sw_act[0]/2, SW_Y+sw_act[0]/2,
 module sw_side() { mirror([1,0,0]) children(); }
 fb = feather_board;
 fu = feather_usb;     // [x, mouth y, z]
+scr_head_z = DECK_Z0 - scr_web;            // screw head seat (top of the counterbore)
+scr_tip_z  = scr_head_z + scr_len;         // screw tip
+boss_z1 = [Z_CEIL, Z_CEIL, fm_b[4]-0.26, fm_b[4]-0.26];   // top bosses stop 0.26 under the FM board
+echo(str("t141u screws: M2 x ", scr_len, " pan head from the back; head seat z ", scr_head_z, ", tip z ", scr_tip_z,
+         ", thread engagement in the front-shell bosses ", scr_tip_z-Z_SPLIT, " mm; top bosses end z ", boss_z1[2], " (tip ", boss_z1[2]-scr_tip_z, " below)"));
 
 // ---------------- ghosts (fit check + previews) ----------------
 module g_holder() { bx(holder_box); }
@@ -73,7 +87,9 @@ module g_fm() { difference() { bx(fm_b); for (h=fm_holes) translate([h[0],h[1],f
 module g_wheel() { bx(wbody_b); translate([wx,wy,WHEEL_SEAT_Z+wheel_z0]) cylinder(r=WHEEL_R, h=wheel_z1-wheel_z0); }
 module g_switch(shift=0) { sw_side() { difference() { bx(sw_plate_b); for (s=[-1,1]) translate([sw_plate_b[0]-1, SW_Y+s*SW_HOLE_P/2, SW_Z]) rotate([0,90,0]) cylinder(d=1.57, h=3, $fn=20); }
   bx(sw_body_b); bx(sw_lug_b); translate([0,shift,0]) bx(sw_knob_b); } }
-module ghosts() { color("black") g_holder(); color(C_G_FEATHER) g_feather(); color("royalblue") g_fm(); color("dimgray") g_wheel(); color("silver") g_switch(); }
+module g_screws(core=true) { for (p=scr_xy) translate([p[0],p[1],0]) {   // core: 1.6 root dia (thread cuts the 1.7 pilot)
+  translate([0,0,scr_head_z-1.3]) cylinder(d=3.8, h=1.3, $fn=24); translate([0,0,scr_head_z-0.01]) cylinder(d=core?1.6:2.0, h=scr_len+0.01, $fn=16); } }
+module ghosts() { color("#222222") g_screws(false); color("black") g_holder(); color(C_G_FEATHER) g_feather(); color("royalblue") g_fm(); color("dimgray") g_wheel(); color("silver") g_switch(); }
 
 // ---------------- openings ----------------
 module jack_cuts() {   // top end wall: barrel + 0.3 per side (t122u), 0.3 mm edge break
@@ -145,10 +161,19 @@ deck_posts = [[2.0, 54.5], [2.0, 62.5]];   // t122u: x -3 -> +2, clear of the sw
 module posts() {
   for (h=fm_holes) translate([h[0],h[1],fm_b[5]]) { cylinder(d=5.5, h=fm_post_h+0.01);
     translate([0,0,-FM_PEG_IN]) { cylinder(d=FM_PEG_D, h=FM_PEG_IN+0.01); translate([0,0,-0.01]) cylinder(d1=FM_PEG_D-0.6, d2=FM_PEG_D, h=0.3); } }
-  for (h=f_holes) translate([h[0],h[1],F_Z1+0.05]) difference() { cylinder(d=F_POST_D, h=Z_CEIL-F_Z1-0.05+0.01); translate([0,0,-1]) cylinder(d=F_POST_SOCKET[0], h=F_POST_SOCKET[1]+1); }
+  // t141u: Feather hold-down posts carry the centring pegs (down through its holes, 1.0 past its back face) so the
+  // Feather sets into the front shell; the frame standoffs below have holes for the peg tips
+  for (h=f_holes) translate([h[0],h[1],F_Z1+0.05]) { cylinder(d=F_POST_D, h=Z_CEIL-F_Z1-0.05+0.01);
+    translate([0,0,-(F_T+0.05+F_PEG_OUT)]) { translate([0,0,0.3]) cylinder(d=F_PEG_D, h=F_T+0.05+F_PEG_OUT-0.3+0.01); cylinder(d1=F_PEG_D-0.6, d2=F_PEG_D, h=0.31); } }
+  front_bosses();
   for (p=deck_posts) translate([p[0],p[1],DECK_Z1]) cylinder(d=post_d, h=Z_CEIL-DECK_Z1+0.01);
 }
 
+module front_bosses() { for (i=[0:3]) let(p=scr_xy[i], sx=sign(p[0]), sy=p[1]<IN_L/2?-1:1)
+  hull() { translate([p[0],p[1],Z_SPLIT]) cylinder(r=boss_r[i], h=boss_z1[i]-Z_SPLIT);
+           translate([sx>0?p[0]:IN_X0-0.5, sy>0?p[1]:IN_Y0-0.5, Z_SPLIT]) cube([sx>0?IN_X1+0.5-p[0]:p[0]-IN_X0+0.5, sy>0?IN_Y1+0.5-p[1]:p[1]-IN_Y0+0.5, boss_z1[i]-Z_SPLIT]); } }
+module boss_pilots() { for (i=[0:3]) let(p=scr_xy[i]) translate([p[0],p[1],Z_SPLIT-1]) {
+  cylinder(d=scr_pilot, h=(i<2 ? scr_tip_z+1.0 : boss_z1[i]+0.01)-(Z_SPLIT-1), $fn=20); cylinder(d1=scr_pilot+0.8, d2=scr_pilot, h=1.4, $fn=20); } }
 // ---------------- FRONT SHELL ----------------
 module top_half() { union() { switch_studs();   // studs added after the plate pocket is cut
   difference() {
@@ -157,64 +182,61 @@ module top_half() { union() { switch_studs();   // studs added after the plate p
       posts(); led_tubes();
     }
     translate([0,0,Z_SPLIT-0.01]) difference() { lip_outline(lip_t+fit, lip_h+0.3); translate([0,0,-1]) lip_outline(-0.01, lip_h+3); }
-    for (y=snap_ys) translate([IN_X0-lip_t-fit-snap_bump-0.1+0.01, y-(snap_len+0.6)/2, Z_SPLIT+lip_h/2-0.5]) cube([snap_bump+0.1, snap_len+0.6, 1.0]);
-    for (y=snap_ys) translate([IN_X1+lip_t+fit-0.01, y-(snap_len+0.6)/2, Z_SPLIT+lip_h/2-0.5]) cube([snap_bump+0.1, snap_len+0.6, 1.0]);
-    jack_cuts(); jack_notch(); dock_usb_cuts(); usb_notch(); wheel_cuts(); wheel_notch(); switch_cuts(); switch_labels(); led_cuts();
+    boss_pilots(); jack_cuts(); jack_notch(); dock_usb_cuts(); usb_notch(); wheel_cuts(); wheel_notch(); switch_cuts(); switch_labels(); led_cuts();
   }
 } }
 // ---------------- BACK SHELL ----------------
-module ledge(x0,x1,y0,y1,dx,dy) {   // deck support strip under the deck, 45-degree underside toward (dx,dy)
-  zt = DECK_Z0 - 0.05;
-  hull() { translate([x0,y0,zt-0.01]) cube([x1-x0,y1-y0,0.01]);
-           translate([dx>0 ? x0 : (dx<0 ? x1-0.02 : x0), dy>0 ? y0 : (dy<0 ? y1-0.02 : y0), zt-ledge_w-0.5])
-             cube([dx!=0 ? 0.02 : x1-x0, dy!=0 ? 0.02 : y1-y0, ledge_w+0.5]); }
-}
+// t141u: a plain tub. The frame rests on its rim; four counterbored corner columns take the screws from the back face.
+module back_columns() { for (p=scr_xy) let(sx=sign(p[0]), sy=p[1]<IN_L/2?-1:1)
+  hull() { translate([p[0],p[1],0]) cylinder(r=col_r, h=DECK_Z0);
+           translate([sx>0?p[0]:IN_X0-0.5, sy>0?p[1]:IN_Y0-0.5, 0]) cube([sx>0?IN_X1+0.5-p[0]:p[0]-IN_X0+0.5, sy>0?IN_Y1+0.5-p[1]:p[1]-IN_Y0+0.5, DECK_Z0]); } }
+module column_holes() { for (p=scr_xy) translate([p[0],p[1],0]) {
+  translate([0,0,-1]) cylinder(d=scr_cb_d, h=scr_head_z+1, $fn=32);                       // counterbore from the back face
+  translate([0,0,-1]) cylinder(d1=scr_cb_d+1.0, d2=scr_cb_d, h=1.5, $fn=32);               // entry chamfer
+  translate([0,0,scr_head_z-0.01]) cylinder(d=scr_clr, h=DECK_Z0-scr_head_z+1, $fn=20); } }   // clearance through the web
 module bottom_half() {
   difference() {
     union() {
-      difference() { intersection() { rounded_shell(0,T); translate([-50,-50,-1]) cube([100,200,Z_SPLIT+1]); } cavity(FLOOR_T, Z_SPLIT+1); }
-      translate([0,0,Z_SPLIT-0.01]) difference() { lip_outline(lip_t, lip_h+0.01); translate([0,0,-1]) lip_outline(0, lip_h+3); translate([0,0,-Z_SPLIT+0.01]) lip_gaps(); }
-      for (y=snap_ys) translate([IN_X0-lip_t+0.01, y, Z_SPLIT+lip_h/2]) mirror([1,0,0]) snap_bump_shape();
-      for (y=snap_ys) translate([IN_X1+lip_t-0.01, y, Z_SPLIT+lip_h/2]) snap_bump_shape();
-      wheel_tab(); usb_tab(); jack_tab();
-      // deck ledges along all four walls (the holder is centred with 3.5 mm wire channels beside it)
-      intersection() { cavity(FLOOR_T, Z_SPLIT); union() {
-        ledge(IN_X0-0.01, IN_X0+ledge_w, IN_Y0, IN_Y1, -1, 0);
-        ledge(IN_X1-ledge_w, IN_X1+0.01, IN_Y0, IN_Y1, 1, 0);
-        ledge(IN_X0, IN_X1, IN_Y0-0.01, IN_Y0+ledge_w, 0, -1);
-        difference() { ledge(IN_X0, IN_X1, IN_Y1-ledge_w, IN_Y1+0.01, 0, 1); translate([FM_CX-FM_JACK_D/2-0.6, IN_Y1-5, 0]) cube([FM_JACK_D+1.2, 10, 50]); }
-      } }
+      difference() { intersection() { rounded_shell(0,T); translate([-50,-50,-1]) cube([100,200,DECK_Z0+1]); } cavity(FLOOR_T, DECK_Z0+1); }
+      intersection() { rounded_shell(0,T); back_columns(); }
     }
-    // holder pocket + relief holes for its two PC pins (trimmed, wires soldered on, joints sit in the holes)
-    translate([holder_box[0]-0.2, holder_box[2]-0.2, holder_box[4]]) cube([holder_box[1]-holder_box[0]+0.4, holder_box[3]-holder_box[2]+0.4, 5]);
-    for (p=holder_pins) translate([p[0],p[1],-1]) cylinder(d=3.5, h=FLOOR_T+2);
-    dock_usb_cuts(); jack_cuts();
-    translate([IN_X1+WALL-0.8, 30-3, Z_SPLIT-0.8]) cube([2, 6, 0.81]);   // pry notch, right side
+    // floor pocket under the hanging holder (clearance only)
+    translate([holder_box[0]-holder_pocket_clr, holder_box[2]-holder_pocket_clr, FLOOR_T-HOLDER_POCKET]) cube([holder_box[1]-holder_box[0]+2*holder_pocket_clr, holder_box[3]-holder_box[2]+2*holder_pocket_clr, 5]);
+    column_holes(); jack_cuts();
   }
 }
-module snap_bump_shape() { hull() { translate([0,-snap_len/2,-0.5]) cube([0.01, snap_len, 1.0]); translate([snap_bump,-snap_len/2+0.3,-0.25]) cube([0.01, snap_len-0.6, 0.5]); } }
 // ---------------- DECK ----------------
 wire_slots = [[IN_X0+ledge_w+0.1, -F_W_HALF()-0.2, 12.0, 22.0],     // left: holder + lead -> BAT, switch / divider
               [IN_X0+ledge_w+0.1, -F_W_HALF()-0.2, 39.0, 47.0],     // left: FM SDA / SCL (from under the deck) -> SDA / SCL
               [F_W_HALF()+0.2, IN_X1-ledge_w-0.1, 7.0, 17.0]];      // right: holder - lead, FM 3V3 / GND -> 3V3 / GND
 function F_W_HALF() = (fb[1]-fb[0])/2;
+// t141u holder pin slots + through-grooves for the battery wires (+ pin -> left wire slot -> BAT; - pin -> right edge,
+// down the back-shell side channel beside the holder, up through the right wire slot -> GND)
+pin_slot = [3.0, 3.6];
+wire_grooves = [[holder_pins[0], [IN_X0+ledge_w+1.7, 15.0]], [holder_pins[1], [12.0, holder_pins[1][1]]]];
 module deck() {
   difference() {
     union() {
-      translate([0,0,DECK_Z0]) rrect(IN_X0+deck_clr, IN_Y0+deck_clr, IN_X1-deck_clr, IN_Y1-deck_clr, IN_R-deck_clr, DECK_T);
+      intersection() { rounded_shell(0,T); translate([-50,-50,DECK_Z0]) cube([100,200,DECK_T]); }   // full outline
+      translate([0,0,Z_SPLIT-0.01]) difference() { lip_outline(lip_t, lip_h+0.01); translate([0,0,-1]) lip_outline(0, lip_h+3); translate([0,0,-Z_SPLIT+0.01]) lip_gaps(); }
+      wheel_tab(); usb_tab(); jack_tab();
       // FM support posts up to the (flipped) module's component side, with short centring pegs into its holes
-      for (h=fm_holes) translate([h[0],h[1],DECK_Z1-0.01]) { cylinder(d=6.0, h=fm_b[4]-0.05-DECK_Z1+0.01);
+      for (h=fm_holes) translate([h[0],h[1],DECK_Z1-0.01]) { cylinder(d=fm_deck_post_d, h=fm_b[4]-0.05-DECK_Z1+0.01);
         translate([0,0,fm_b[4]-DECK_Z1-0.06]) { cylinder(d=FM_PEG_D, h=FM_PEG_IN+0.06-0.3); translate([0,0,FM_PEG_IN+0.06-0.31]) cylinder(d1=FM_PEG_D, d2=FM_PEG_D-0.6, h=0.3); } }
-      // Feather standoffs + pegs through its holes, sticking out F_PEG_OUT above its top face (centring)
-      for (h=f_holes) translate([h[0],h[1],DECK_Z1-0.01]) { cylinder(d=4.4, h=F_STANDOFF+0.01); cylinder(d=F_PEG_D, h=F_Z1+F_PEG_OUT-0.3-DECK_Z1+0.01);
-        translate([0,0,F_Z1+F_PEG_OUT-0.3-DECK_Z1]) cylinder(d1=F_PEG_D, d2=F_PEG_D-0.6, h=0.3); }
+      // Feather standoffs (the pegs now come from the front-shell posts)
+      for (h=f_holes) translate([h[0],h[1],DECK_Z1-0.01]) cylinder(d=4.4, h=F_STANDOFF+0.01);
       switch_backing();
       // wheel cradle: low blocks on the -Y and +Y sides of the body; dial side open to the wall
       for (s=[-1,1]) translate([wbody_b[0]+1.0, s>0 ? wbody_b[3]+0.15 : wbody_b[2]-1.15, DECK_Z1-0.01]) cube([wbody_b[1]-wbody_b[0]-1.0, 1.0, 1.5]);
     }
-    translate([jack_b[0]-0.4, jack_b[2]-0.5, DECK_Z0-1]) cube([jack_b[1]-jack_b[0]+0.8, IN_Y1-jack_b[2]+2, DECK_T+2]);   // notch: the jack dips through the deck
+    for (h=f_holes) translate([h[0],h[1],DECK_Z0-1]) cylinder(d=F_PEG_D+0.5, h=DECK_T+F_STANDOFF+2);                    // peg-tip holes
+    translate([jack_b[0]-0.4, jack_b[2]-0.5, DECK_Z0-1]) cube([jack_b[1]-jack_b[0]+0.8, IN_Y1-jack_b[2]+2, DECK_T+2]);   // notch: the jack dips into the deck
     for (s=[-1,1]) translate([wx-4.5, wy+s*3, DECK_Z0-1]) cylinder(d=1.8, h=DECK_T+2);                                    // wheel locating bosses
     for (w=wire_slots) translate([w[0], w[2], DECK_Z0-1]) cube([w[1]-w[0], w[3]-w[2], DECK_T+2]);                         // wire slots
+    for (p=scr_xy) translate([p[0],p[1],DECK_Z0-1]) cylinder(d=scr_clr, h=DECK_T+2, $fn=20);                             // screw clearance
+    for (p=holder_pins) translate([p[0]-pin_slot[0]/2, p[1]-pin_slot[1]/2, DECK_Z0-1]) cube([pin_slot[0], pin_slot[1], DECK_T+2]);
+    for (g=wire_grooves) hull() for (q=g) translate([q[0]-0.7, q[1]-0.7, DECK_Z0-1]) cube([1.4, 1.4, DECK_T+2]);
+    jack_cuts();
   }
 }
 
@@ -234,6 +256,8 @@ else if (part=="g_wheel") g_wheel();
 else if (part=="g_switch") g_switch();
 else if (part=="g_switch_on") g_switch(SW_TRAVEL/2);
 else if (part=="g_switch_off") g_switch(-SW_TRAVEL/2);
+else if (part=="g_screws") g_screws(true);
+else if (part=="g_screws_full") g_screws(false);
 else if (part=="print") { color(C_BOTTOM) bottom_half(); color(C_TOP) translate([W_OUT+10,IN_L,T]) rotate([180,0,0]) top_half(); color(C_DECK) translate([2*W_OUT+20,0,-DECK_Z0]) deck(); }
 else if (part=="closed") { color(C_BOTTOM) bottom_half(); color(C_TOP) top_half(); color(C_DECK) deck(); ghosts(); }
 else if (part=="section") { 
@@ -247,4 +271,8 @@ else if (part=="xsection") {
   color(C_BOTTOM) intersection() { bottom_half(); sl(); } color(C_TOP) intersection() { top_half(); sl(); }
   color(C_DECK) intersection() { deck(); sl(); } color("black") intersection() { g_holder(); sl(); } color(C_G_FEATHER) intersection() { g_feather(); sl(); }
   color("royalblue") intersection() { g_fm(); sl(); } color("dimgray") intersection() { g_wheel(); sl(); } color("silver") intersection() { g_switch(); sl(); } }
-else { color(C_BOTTOM) bottom_half(); color(C_DECK) translate([0,0,8]) deck(); color(C_TOP,0.7) translate([0,0,22]) top_half(); ghosts(); }
+else {   // t141u exploded: back shell + screws | frame with the holder glued under it | front shell with the components set in
+  color(C_BOTTOM) translate([0,0,-24]) bottom_half(); color("#222222") translate([0,0,-34]) g_screws(false);
+  translate([0,0,-10]) { color(C_DECK) deck(); color("black") g_holder(); }
+  color(C_TOP,0.75) translate([0,0,6]) top_half();
+  translate([0,0,6]) { color(C_G_FEATHER) g_feather(); color("royalblue") g_fm(); color("dimgray") g_wheel(); color("silver") g_switch(); } }

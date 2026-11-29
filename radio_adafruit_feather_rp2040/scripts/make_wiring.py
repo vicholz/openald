@@ -104,7 +104,7 @@ line([(SX1,OFFY),(GLX,OFFY)],"#111")
 # ---------------- battery ----------------
 BX0,BX1,BY0,BY1=70,380,610,790
 BM=700
-box(BX0,BY0,BX1-BX0,BY1-BY0,"18650 holder BH-18650-PC",["protected button-top cell, under the deck","+ at the USB end, − at the jack end"],"#f6eee0")
+box(BX0,BY0,BX1-BX0,BY1-BY0,"18650 holder BH-18650-PC",["protected button-top cell, glued base-up under the frame (deck)","+ at the USB end, − at the jack end"],"#f6eee0")
 bx=120; line([(bx,BM),(BX1,BM)],"#111",3); line([(bx,BM),(bx,718)],"#111",3)
 line([(bx-11,718),(bx+11,718)],"#111",7); line([(bx-22,730),(bx+22,730)],"#111",4)
 line([(bx,730),(bx,L["BAT"]),(BX1,L["BAT"])],"#d22",3)
@@ -112,7 +112,7 @@ txt(bx+20,714,"−",16,bold=True); txt(bx+30,748,"+",16,bold=True)
 pin(BX1,L["BAT"],"+","in_r"); pin(BX1,BM,"−","in_r")
 line([(BX1,L["BAT"]),(FX0,L["BAT"])],"#d22"); txt(540,L["BAT"]-10,"red: holder + pin → BAT pad",12.5,"middle","#444")
 line([(BX1,BM),(GLX,BM)],"#111"); txt(470,BM-10,"black: holder − pin",12.5,"middle","#444")
-txt(72,808,"holder PC pins trimmed, wires soldered on (joints in the floor relief holes)",11.5,col="#666")
+txt(72,808,"holder PC pins trimmed flush with the frame top, wires soldered on (joints in the frame pin slots, wires in the frame grooves)",11.5,col="#666")
 # left GND splice: FM GND + switch OFF lug + battery − -> GND rail -> right splice
 line([(GLX,FMG),(GLX,GR),(GBX,GR)],"#111"); dot(GLX,OFFY); dot(GLX,BM)
 txt(GLX-8,GR-8,"GND: FM, switch OFF lug and battery − joined in the left channel, one wire to the right splice",11.5,"end","#444")

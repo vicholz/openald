@@ -1,6 +1,8 @@
 #!/bin/bash
 # Regenerate case parameters, export print-ready STLs, run the fit check and render previews.
 # t122u: 35.9 x 98.71 x 33.86 mm (t116u was 31.9 wide), bottom-end USB-C = the Feather's own, same dock pocket as the single-board radio.
+# t141u: sandwich -- components set into the front shell, battery frame (deck, holder glued under it) on top, back shell,
+# 4 x M2 x 8 corner screws from the back through the frame into front-shell bosses.
 # Needs: openscad (2021.01+), python3 with trimesh + manifold3d + numpy. The charging-dock insertion check for all three
 # radios lives in charging_dock/scripts/check_dock_fit.py.
 set -e
@@ -35,6 +37,7 @@ openscad $P --camera=0,48,34,0,0,90,190      -D 'part="closed"' -o $R/front_face
 openscad $O --camera=0,2,17,90,0,0,70        -D 'part="section"' -D 'sec_y=2' -o $R/section_feather_y2.png $S 2>/dev/null &
 openscad $O --camera=0,58,17,90,0,0,70       -D 'part="section"' -D 'sec_y=58.7' -o $R/section_wheel_y58.png $S 2>/dev/null &
 openscad $O --camera=0,80,17,90,0,0,70       -D 'part="section"' -D 'sec_y=80' -o $R/section_fm_y80.png $S 2>/dev/null &
+openscad $P --camera=0,48,10,235,0,0,190     -D 'part="closed"' -o $R/case_back_face_screws.png $S 2>/dev/null &
 wait
 # t122u close-ups: switch from inside (studs, pocket, backing ribs), FM module pegs/standoffs (section through its
 # right-hand holes), Feather centring pegs (section through its left-hand holes), jack in the end wall (section x = 0)
@@ -43,5 +46,7 @@ openscad $P --camera=10,82,27,65,0,60,95     -D 'part="xsection"' -D 'sec_x=10' 
 openscad $P --camera=-8.9,26,27,65,0,60,95   -D 'part="xsection"' -D 'sec_x=-8.89' -o $R/closeup_feather_pins.png $S 2>/dev/null &
 openscad $P --camera=0,88,26,75,0,80,70      -D 'part="xsection"' -D 'sec_x=0' -o $R/section_jack_x0.png $S 2>/dev/null &
 wait
+openscad -D 'part="g_screws_full"' -o /tmp/fg_screws_full.stl $S 2>/dev/null
+python3 ../scripts/sections_t141u.py   # t141u: trimesh cross-sections of the sandwich and the corner screws
 python3 ../../tools/make_3mf.py feather >/dev/null   # t124u: coloured 3MF plate next to the STLs
 echo done

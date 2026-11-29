@@ -87,7 +87,7 @@
 <path d="M380,545 L620,545" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="70" y="610" width="310" height="180" rx="10" fill="#f6eee0" stroke="#333" stroke-width="2"/>
 <text x="225.0" y="636" font-size="18" fill="#222" text-anchor="middle" font-weight="bold">18650 holder BH-18650-PC</text>
-<text x="225.0" y="656" font-size="12.5" fill="#444" text-anchor="middle">protected button-top cell, under the deck</text>
+<text x="225.0" y="656" font-size="12.5" fill="#444" text-anchor="middle">protected button-top cell, glued base-up under the frame (deck)</text>
 <text x="225.0" y="673" font-size="12.5" fill="#444" text-anchor="middle">+ at the USB end, − at the jack end</text>
 <path d="M120,700 L380,700" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M120,700 L120,718" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
@@ -104,7 +104,7 @@
 <text x="540" y="740" font-size="12.5" fill="#444" text-anchor="middle">red: holder + pin → BAT pad</text>
 <path d="M380,700 L620,700" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="470" y="690" font-size="12.5" fill="#444" text-anchor="middle">black: holder − pin</text>
-<text x="72" y="808" font-size="11.5" fill="#666" text-anchor="start">holder PC pins trimmed, wires soldered on (joints in the floor relief holes)</text>
+<text x="72" y="808" font-size="11.5" fill="#666" text-anchor="start">holder PC pins trimmed flush with the frame top, wires soldered on (joints in the frame pin slots, wires in the frame grooves)</text>
 <path d="M620,270 L620,1000 L1745,1000" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="620" cy="545" r="6.5" fill="#111"/>
 <circle cx="620" cy="700" r="6.5" fill="#111"/>

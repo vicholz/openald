@@ -13,8 +13,9 @@ Case frame: X across the case, X = 0 on the centre line (+X = right side in the 
 Y = 0 at the INNER face of the bottom (USB-C / dock) end wall, +Y toward the top (jack) end; Z = 0 at the BACK outer
 face, +Z toward the front face (Z = T).
 
-Stack (back to front): back shell floor | 18650 holder lying on the floor (centred, base in a floor pocket) | deck
-(separate printed plate) | front zone: Feather (bottom end, flat, components up), thumbwheel (right wall) + power switch
+Stack (back to front): back shell floor | 18650 holder hanging from the deck (t141u: base glued to the deck's
+underside, cell toward the floor, 0.4 mm above a floor pocket) | deck = battery frame (separate printed plate, full
+outline, sandwiched between the shells by four corner screws from the back) | front zone: Feather (bottom end, flat, components up), thumbwheel (right wall) + power switch
 (left wall) between the Feather and the FM module, FM module at the top end (jack through the top end wall) | front face.
 """
 import json, os
@@ -35,8 +36,8 @@ FLOOR_T, FRONT_T = 1.4, 1.6
 IN_W = W_OUT - 2*WALL                          # 31.9 (t122u; was 27.9): Feather edge to inner wall 4.52 on both sides
 IN_X0, IN_X1 = -IN_W/2, IN_W/2
 HOLDER_W, HOLDER_L, HOLDER_H = 20.9, 77.7, 21.31   # MPD BH-18650-PC (datasheet), PC pins 72.9 apart
-HOLDER_POCKET = 0.5                            # floor pocket the holder base sits in (locates it; glue optional)
-DECK_GAP = 0.4                                 # cell top to deck underside
+HOLDER_POCKET = 0.5                            # floor pocket under the holder (t141u: clearance only, the holder hangs from the deck)
+DECK_GAP = 0.4                                 # t141u: holder low point to the floor-pocket floor (was cell top to deck underside)
 DECK_T = 1.0
 F_STANDOFF = 0.4                               # printed pads under the Feather's four holes
 FM_GAP_FRONT = 1.5                             # t122u: FM module FLIPPED, flat (solder) side toward the front face, held
@@ -47,9 +48,9 @@ FM_PEG_IN = 0.6                                #   each peg reaches this far int
 # Feather RP2040 (Adafruit 4884): 50.8 x 22.86 x 1.6, parts up to 5.5 mm (JST-PH) above its top face.
 F_LEN, F_W, F_T, F_PARTS_H = 50.8, 22.86, 1.6, 5.5
 # Z stack
-HOLDER = dict(x0=-HOLDER_W/2, x1=HOLDER_W/2, z0=FLOOR_T-HOLDER_POCKET)
+HOLDER = dict(x0=-HOLDER_W/2, x1=HOLDER_W/2, z0=FLOOR_T-HOLDER_POCKET+DECK_GAP)   # t141u: glued base-up under the deck
 HOLDER["z1"] = HOLDER["z0"]+HOLDER_H
-DECK_Z0 = HOLDER["z1"] + DECK_GAP
+DECK_Z0 = HOLDER["z1"]                         # holder base = glue face = deck underside (same Z stack as before)
 DECK_Z1 = DECK_Z0 + DECK_T                     # = front/back split
 Z_SPLIT = DECK_Z1
 F_Z0 = DECK_Z1 + F_STANDOFF                    # Feather bottom face
