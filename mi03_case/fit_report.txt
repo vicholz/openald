@@ -1,7 +1,7 @@
 == Printable STLs ==
 mi03_front_shell                 watertight=True bodies=1 volume= 11492.7 mm3  extents 32.00 x 86.25 x 11.63  min z 0.00
-mi03_back_shell                  watertight=True bodies=1 volume= 19685.9 mm3  extents 32.00 x 86.25 x 21.60  min z 0.00
-mi03_battery_frame               watertight=True bodies=1 volume=  5015.5 mm3  extents 32.00 x 86.25 x 7.10  min z 0.00
+mi03_back_shell                  watertight=True bodies=1 volume= 20849.1 mm3  extents 32.00 x 86.25 x 23.10  min z 0.00
+mi03_battery_frame               watertight=True bodies=1 volume=  5010.5 mm3  extents 32.00 x 86.25 x 7.10  min z 0.00
 mi03_button_plunger              watertight=True bodies=1 volume=    56.3 mm3  extents 5.60 x 5.60 x 4.23  min z 0.00
 mi03_switch_carrier              watertight=True bodies=1 volume=    64.7 mm3  extents 3.60 x 6.00 x 6.55  min z -0.00
 mi03_switch_knob                 watertight=True bodies=1 volume=    56.3 mm3  extents 5.00 x 7.00 x 2.25  min z 0.00
@@ -66,7 +66,7 @@ corner screws x plungers         0.0
 corner screws x switch_carrier   0.0
 corner screws x switch_knob      0.0
 corner screw Ø1.6 cores x front_shell 0.0  (0 = pilots coaxial and deep enough for the tips)
-frame plate z -7.15..-5.55; corner screws z -10.65..0.65 (back face z -28.75, front shell starts z -5.55)
+frame plate z -7.15..-5.55; corner screws z -10.65..0.65 (back face z -30.25, front shell starts z -5.55)
 glue area (underside inside the holder's 20.9 x 77.7 mm footprint): 1586 mm2 of 1624 mm2
 
 == Drop-in sweeps ==

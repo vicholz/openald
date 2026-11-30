@@ -104,6 +104,10 @@ frame_clr  = 0.2;  // plate edge to the inner wall
 frame_ledge_w = 1.0;   // back-shell ledges the plate rests on (sides + jack end)
 frame_ledge_gap = 0.1; // ledge top sits this far below the plate (the screws set the plate height)
 cell_floor_clr = 0.4;  // cell (open side of the inverted holder) to the floor
+// t150u (Victor): his through-board holder's negative pin sits over the headphone jack; he cut it off and drilled the
+// frame "about 4 mm to the left of the bottom right screw hole". Bottom = jack end; viewed from the BACK (back shell off,
+// holder side facing you) right = -X (USB-C side), so the hole is 4 mm toward the centre from the screw at (-13.2, 2.05).
+neg_pin_hole = [-13.2+4.0, 2.05];  neg_pin_hole_d = 2.0;   // t151u (Victor): exactly 2 mm
 holder_pin_trim = 1.4; // trim the holder pins to this so they stay inside the 1.6 mm plate slots
 pin_slot = [3.0, 3.6]; // through-slots in the plate for the trimmed pins (X x Y)
 edge_r  = 2.0;     // rounding of the front/back edges (OpenALD)
@@ -187,7 +191,10 @@ sw_head_z  = -sw_h/2;                      // ASSUMED head centred on the body h
 z_frame_top = -(max(jack_h, sw_h, usb_hb) + frame_gap);
 z_frame_bot = z_frame_top - frame_t;        // = holder base (glue face)
 z_cell_low  = z_frame_bot - holder_env_h;   // lowest point of the cell in the inverted holder
-z_floor_in = z_cell_low - cell_floor_clr;
+// t150u (Victor): "MI03 back case needs to be 1.5mm deeper for the battery to fit properly with the battery holder I am
+// using." The back-shell interior is 1.5 mm deeper (floor thickness, walls, columns and mating faces unchanged).
+back_extra_depth = 1.5;
+z_floor_in = z_cell_low - cell_floor_clr - back_extra_depth;
 Zb         = z_floor_in - floor_t;          // back outer face (negative)
 in_x1 = pcb_wmax/2 + clr;  in_x0 = -in_x1;
 in_y1 = Y(-end_clr_top);                    // top end
@@ -466,6 +473,7 @@ module battery_frame(m=frame_mount) {   // t142u: full outside outline, sandwich
     for (y=[holder_y0+holder_pin_in, holder_y1-holder_pin_in]) translate([-pin_slot[0]/2, y-pin_slot[1]/2, z_frame_bot-1]) cube([pin_slot[0], pin_slot[1], frame_t+2]);
     translate([wire_side>0 ? 0 : -(jack_body_w/2+2), holder_y0+holder_pin_in-groove_w/2, z_frame_top-0.9]) cube([jack_body_w/2+2, groove_w, 1]);
     for (y=[holder_y0+holder_hole_from_neg, holder_y0+holder_hole_from_neg+holder_hole_pitch]) translate([0,y,z_frame_bot-1]) cylinder(d=holder_hole_d, h=frame_t+2);
+    translate([neg_pin_hole[0], neg_pin_hole[1], z_frame_bot-1]) cylinder(d=neg_pin_hole_d, h=frame_t+lip_h+2, $fn=32);   // t150u
     usb_cuts(); jack_cuts();
   }
 }

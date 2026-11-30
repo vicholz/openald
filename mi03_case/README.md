@@ -43,6 +43,23 @@ out on one plate, the battery frame and two plungers, each a separate named obje
   glue-area measurement. `scripts/sections.py` draws the cross-sections.
 * `fit_report.txt` is the latest check output. `previews/*.png` are the pictures.
 
+## What changed in t150u / t151u (2026-11-29): deeper back shell, negative-pin hole in the frame
+Victor: "MI03 back case needs to be 1.5mm deeper for the battery to fit properly with the battery holder I am using. The
+battery holder is also a through board design so the negative pin sits over the headphone jack. I cut the pin off and
+made a hole in the frame about 4 mm to the left of the bottom right screw hole. Can you add the hole in the frame? Don't
+change anything else." Then (t151u): the hole must be exactly 2 mm.
+* **Back shell 1.5 mm deeper** (`back_extra_depth = 1.5`): floor top z −27.15 → −28.65, back face −28.75 → −30.25.
+  Back shell 21.6 → 23.1 mm tall; case **32.0 × 86.25 × 36.33 mm** (was 34.83 thick). Floor 1.6, walls, the four corner
+  columns, the 2.2 mm webs and the frame face are unchanged; the columns and the Ø4.2 counterbores are simply 1.5 mm
+  longer (heads now 20.9 mm below the back face). **Screws unchanged: 4 × M2 × 10** (the head still seats on the same
+  web, same 6.2 mm of thread); you only need a driver that reaches 20.9 mm deep.
+* **Ø2.0 mm through hole in the battery frame** (`neg_pin_hole`) at **X −9.2, Y 2.05**: 4.0 mm (centre to centre) from the
+  screw hole at X −13.2, Y 2.05, at the same Y. "Bottom right" read as: viewed from the **back** (back shell off, holder
+  side toward you), jack end at the bottom, so right = −X = the USB-C side. If you meant viewed from the front (or the
+  board side), it belongs at X +9.2 instead (mirror; change `neg_pin_hole`). 1.8 mm of plate between it and the Ø2.4
+  screw hole, 5.8 mm to the outer edge, 1.55 mm to the inner wall line.
+* The front shell, switch carrier, knob and plungers are unchanged (identical geometry). **CAD only: not printed.**
+
 ## What changed in t142u (2026-11-28): wider sandwich case, four corner screws
 Victor: "can you also simplify the mi03 case as well. Make everything mount into the front part of the case and have a
 similar sandwich design? The board should still be screwed into the front part of the case to ensure the LCD zebra strip
@@ -170,10 +187,10 @@ Z = 0 at the PCB back face.
 | −7.15 | Underside of the frame = glue face = holder base (holder mounted **base up**) |
 | −7.15 | (t142u) frame / back shell split. The front shell / frame split is at −5.55, frame lip up to −3.75 |
 | −26.75 | Lowest point of the cell (holder plus cell assumed 19.6 mm) |
-| −27.15 | Top of the floor (0.4 mm clearance) |
-| −28.75 | Back face (1.6 mm floor, as in OpenALD) |
+| −28.65 | Top of the floor (t150u: 1.5 mm deeper, 1.9 mm below the modelled cell; was −27.15) |
+| −30.25 | Back face (1.6 mm floor, as in OpenALD; t150u, was −28.75) |
 
-**Outside size: 32.0 mm wide × 86.25 mm long × 34.83 mm thick** (t142u: was 27.5 wide; t132u: was 89.75 long). The switch knob sticks out another 2.45 mm on one
+**Outside size: 32.0 mm wide × 86.25 mm long × 36.33 mm thick** (t150u: back shell 1.5 mm deeper, was 34.83; t142u: was 27.5 wide; t132u: was 89.75 long). The switch knob sticks out another 2.45 mm on one
 side.
 
 ## Battery-frame mounting (t142u: sandwich)
