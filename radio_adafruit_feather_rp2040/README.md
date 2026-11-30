@@ -95,7 +95,7 @@ Case frame: X across (0 = centre, +X = right = wheel side), Y along (0 = inside 
 | Parts | t141u sandwich: **front shell** (Z 23.61 – 33.86) with every component set into it, **battery frame** (`deck.stl`, Z 22.61 – 23.61, full outside outline, holder glued under it), **back shell** (Z 0 – 22.61) |
 | Closing | **4 × M2 × 8 pan-head self-tapping screws** (head ≤ Ø3.8 × 1.3), one per corner, from the back face through counterbored back-shell columns and the frame into front-shell bosses (no snaps) |
 | Dock USB-C (the Feather's own) | **centred across the width, 6.62 behind the front face, mouth 1.00 inside the bottom end face** — identical to the single-board radio (fit report: "dock interface: MATCH") |
-| Visible LEDs | CHG (charging) at X 6.0, red at X −6.0 (both Y 2.0), NeoPixel at X 5.4 Y 18.0; RESET pin-hole at X 5.0 Y 12.0 |
+| Visible LEDs | CHG (charging) at X 6.0, red at X −6.0 (both Y 2.0), NeoPixel at X 5.4 Y 18.0; RESET pin-hole at X 5.0 Y 12.0, **1.0 mm through** (t152u, was 1.6; tube OD 2.8 unchanged) |
 
 **t141u (2026-11-28) sandwich.** Victor: "Update the feather case so all components are set into the front part of the
 case then the frame with the battery holder glued to the other side of it can be mounted on top. Have the back of the

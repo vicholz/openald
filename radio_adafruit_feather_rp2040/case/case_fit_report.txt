@@ -1,5 +1,5 @@
 == printed parts: watertight / volume
-  front  watertight=True bodies=1 volume=9724 mm3 bounds=[[-17.95, -2.0, 23.01], [17.95, 96.71, 33.86]]
+  front  watertight=True bodies=1 volume=9731 mm3 bounds=[[-17.95, -2.0, 23.01], [17.95, 96.71, 33.86]]
   back   watertight=True bodies=1 volume=15052 mm3 bounds=[[-17.95, -2.0, 0.0], [17.95, 96.71, 22.61]]
   deck   watertight=True bodies=1 volume=4121 mm3 bounds=[[-17.95, -2.0, 22.61], [17.95, 96.71, 31.71]]
 == ghost vs printed parts (mm3, > 0.01 = interference)
@@ -17,8 +17,8 @@
   front x deck: 0.000
   back x deck: 0.000
 == assembly path (front shell lowered straight down)
-  feather: reaches past the inner wall (x -4.47..4.47 y -1.00..-0.00 z 25.61..28.87); swept volume x front shell 0.000: OK
-  wheel: reaches past the inner wall (x 15.95..18.90 y 52.89..64.54 z 25.61..27.61); swept volume x front shell 0.000: OK
+  feather: reaches past the inner wall (x -4.47..4.47 y -1.00..-0.01 z 25.61..28.87); swept volume x front shell 0.000: OK
+  wheel: reaches past the inner wall (x 15.95..18.90 y 52.88..64.53 z 25.61..27.61); swept volume x front shell 0.000: OK
   fm: reaches past the inner wall (x -13.62..13.62 y 94.71..96.21 z 23.61..30.76); swept volume x front shell 0.000: OK
 == switch insertion (front shell, plate pushed sideways onto the studs) and backing ribs
   plate slid sideways from 4.5 mm inside onto the studs: swept volume x front shell 0.000: OK

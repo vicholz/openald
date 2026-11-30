@@ -43,6 +43,11 @@ out on one plate, the battery frame and two plungers, each a separate named obje
   glue-area measurement. `scripts/sections.py` draws the cross-sections.
 * `fit_report.txt` is the latest check output. `previews/*.png` are the pictures.
 
+## What changed in t152u (2026-11-29): 1.0 mm pin holes
+Victor (t152u, 2026-11-29): "update all case models that have pin holes: make the pin holes 1mm in size so a small paperclip can fit through." The S2 / S4 / S5 pin holes in the
+front shell are 1.0 mm through (were 1.2 mm modelled); the 2.4 mm lead-in cones stay (45°, now 0.7 deep) and the 3.0 mm
+guide tubes are unchanged. Only `stl/mi03_front_shell.stl` (and the 3MF) changed. Not printed.
+
 ## What changed in t150u / t151u (2026-11-29): deeper back shell, negative-pin hole in the frame
 Victor: "MI03 back case needs to be 1.5mm deeper for the battery to fit properly with the battery holder I am using. The
 battery holder is also a through board design so the negative pin sits over the headphone jack. I cut the pin off and
@@ -230,8 +235,8 @@ the plate) backs up its top end. Cell swap: undo the 4 screws, lift off the back
 * **S1 and S3** (37.25 and 45 mm from the top) use through-case plungers. The 3.1 mm stem passes through a 3.5 mm
   hole and stands 0.8 mm proud. The 5.6 mm flange inside keeps the plunger from falling out. At rest the plunger
   sits 0.15 mm above the button cap and has 0.3 mm of play below the ceiling.
-* **S2, S4 and S5** (54, 62 and 70.75 mm) use pin holes. They are modelled at 1.2 mm so a printed hole comes out
-  near 1 mm (`pinhole_clr`). Each has a 2.4 mm lead-in cone on the outside and a 3.0 mm guide tube that ends 0.35 mm
+* **S2, S4 and S5** (54, 62 and 70.75 mm) use pin holes, **1.0 mm through since t152u** (was modelled 1.2 mm;
+  `pinhole_clr` now 0; printed holes tend to come out a little small, so open them with a 1 mm drill if a paperclip binds). Each has a 2.4 mm lead-in cone on the outside and a 3.0 mm guide tube that ends 0.35 mm
   above the button cap.
 * **Power switch (two-piece cap).** (t132u: the slot and pocket are again open toward the split and closed by a
   battery-frame tongue since t142u; the cap stays two pieces so the knob can be pressed on from outside after the board is in.)

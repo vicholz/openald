@@ -140,7 +140,7 @@ plunger_stem_d = 3.1;  plunger_hole_d = 3.5;  plunger_flange_d = 5.6;
 plunger_gap = 0.15;     // plunger bottom to switch cap (rest)
 plunger_proud = 0.8;    // stem above the front face
 pinhole_d = 1.0;        // Victor's 1 mm pin
-pinhole_clr = 0.2;      // printed holes come out small: 1.2 mm modelled
+pinhole_clr = 0.0;      // t152u (Victor: "make the pin holes 1mm in size so a small paperclip can fit through"): modelled 1.0 (was 0.2 -> 1.2)
 tube_od = 3.0;  tube_gap = 0.35;   // guide tube ends this far above the button cap
 funnel_d = 2.4;         // lead-in cone on the front face
 // switch cap

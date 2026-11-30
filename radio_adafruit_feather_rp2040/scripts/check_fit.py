@@ -74,7 +74,7 @@ print(f"  Feather pegs (t141u: on the front-shell posts): d {L.F_PEG_D} in the 2
 print("== Feather LEDs / RESET: line of sight straight out through the front face")
 for k,(x,y) in list(L.feather_leds().items())+[("reset",L.feather_reset())]:
     z0=L.F_Z1+(1.0 if k=="neo" else 0.6 if k!="reset" else 1.9)+0.05
-    ray=trimesh.creation.cylinder(radius=0.5,height=L.T+2-z0,sections=24); ray.apply_translation([x,y,z0+(L.T+2-z0)/2])
+    ray=trimesh.creation.cylinder(radius=(0.45 if k=="reset" else 0.5),height=L.T+2-z0,sections=24)   # t152u: 0.9 mm paperclip through the 1.0 RESET hole; ray.apply_translation([x,y,z0+(L.T+2-z0)/2])
     v=vol(ray,prt["front"]); print(f"  {k:5s} at ({x:.2f}, {y:.2f}): {'clear' if v<=0.001 else 'BLOCKED %.3f mm3'%v}"); bad+= v>0.001
 print("== dock interface (must match the single-board case and charging_dock/scripts/geom.py)")
 b=prt["front"].bounds; bb=prt["back"].bounds

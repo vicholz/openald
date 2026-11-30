@@ -122,7 +122,7 @@ SW_STUD_OUT = 1.5            # stud length past the 0.5 plate (material for the 
 SW_BACK_RIB = 2.0            # deck backing ribs at both plate ends (thickness across)
 # Feather LEDs / RESET seen through the front face (light tunnels from the ceiling down to just above each part)
 LED_TUN = dict(chg=(1.6, 0.6, 0.8), red=(1.6, 0.6, 0.8), neo=(2.6, 0.6, 1.3))   # bore d, wall, wall bottom above the Feather top
-RESET_TUBE = (1.6, 0.6, 2.7)                   # bore d, wall, tube bottom above the Feather top (KMR2 button is 1.9 tall)
+RESET_TUBE = (1.0, 0.9, 2.7)                   # bore d (t152u: 1.6 -> 1.0, Victor: "make the pin holes 1mm"), wall (0.6 -> 0.9 keeps the 2.8 tube OD), tube bottom above the Feather top (KMR2 button is 1.9 tall)
 F_POST_D = 4.0                                 # front-shell hold-down posts on the Feather's four holes (t122u: 3.0 -> 4.0,
 F_POST_SOCKET = (2.7, 1.3)                     #   with a 2.7 x 1.3 socket for the peg tip)
 F_PEG_D = 2.2                                  # deck pegs through the Feather's 2.5 holes (0.15 clearance per side)

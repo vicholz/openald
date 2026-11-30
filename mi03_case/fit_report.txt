@@ -1,5 +1,5 @@
 == Printable STLs ==
-mi03_front_shell                 watertight=True bodies=1 volume= 11492.7 mm3  extents 32.00 x 86.25 x 11.63  min z 0.00
+mi03_front_shell                 watertight=True bodies=1 volume= 11495.4 mm3  extents 32.00 x 86.25 x 11.63  min z 0.00
 mi03_back_shell                  watertight=True bodies=1 volume= 20849.1 mm3  extents 32.00 x 86.25 x 23.10  min z 0.00
 mi03_battery_frame               watertight=True bodies=1 volume=  5010.5 mm3  extents 32.00 x 86.25 x 7.10  min z 0.00
 mi03_button_plunger              watertight=True bodies=1 volume=    56.3 mm3  extents 5.60 x 5.60 x 4.23  min z 0.00
